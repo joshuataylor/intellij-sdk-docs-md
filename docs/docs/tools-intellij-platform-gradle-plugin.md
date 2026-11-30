@@ -137,7 +137,9 @@ Auto-completion, Quick Documentation, and other code insight features are availa
 
 ### Setting Up Repositories
 
-All IntelliJ Platform SDK artifacts are available via IntelliJ Maven repositories (see [IntelliJ Platform Artifacts Repositories](intellij-artifacts.html)), which exist in three variants:
+IntelliJ Maven repositories (see [IntelliJ Platform Artifacts Repositories](intellij-artifacts.html)) provide Maven distributions for products that publish them.
+Available distributions vary by product and format; see the [IntelliJPlatformType product table](tools-intellij-platform-gradle-plugin-types.html#IntelliJPlatformType) for Maven and installer coordinates.
+IntelliJ Maven repositories are available in three variants:
 
 * releases
 

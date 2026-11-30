@@ -56801,7 +56801,9 @@ Auto-completion, Quick Documentation, and other code insight features are availa
 
 ### Setting Up Repositories
 
-All IntelliJ Platform SDK artifacts are available via IntelliJ Maven repositories (see [IntelliJ Platform Artifacts Repositories](intellij-artifacts.html)), which exist in three variants:
+IntelliJ Maven repositories (see [IntelliJ Platform Artifacts Repositories](intellij-artifacts.html)) provide Maven distributions for products that publish them.
+Available distributions vary by product and format; see the [IntelliJPlatformType product table](tools-intellij-platform-gradle-plugin-types.html#IntelliJPlatformType) for Maven and installer coordinates.
+IntelliJ Maven repositories are available in three variants:
 
 * releases
 
@@ -57260,7 +57262,8 @@ The migration guide remains available as historical reference.
 Plugin ID: `org.jetbrains.intellij.platform`
 
 This is a top-level plugin that applies all the tooling for plugin development for IntelliJ-based IDEs.
-It should be used only with the root module (for submodules, see [Module](#module)).
+For a plugin built from multiple modules, apply it to the root project that produces that plugin and use the [Module](#module) plugin in its submodules.
+If a Gradle build contains sibling projects that each produce an independently packaged plugin, apply this plugin in the root of each plugin project; the guidance is per distributable, not once for the entire build.
 
 Kotlin:
 
@@ -59784,6 +59787,9 @@ intellijPlatformTesting.runIde {
 | `localPlugin(path)` |Adds a dependency on a local IntelliJ Platform plugin. Accepts path or a dependency on another module. |
 | `robotServerPlugin(version)` |Adds a Robot Server Plugin dependency. Accepts a string or provider; defaults to the latest version. |
 
+For a non-default Marketplace channel, include `@` in the channel: `plugin("pluginId", "1.0", "@eap")` or `plugin("pluginId:1.0@eap")`.
+In the three-argument overload, a bare `"eap"` is interpreted as a Maven group, not as the Marketplace channel.
+
 `plugins()`, `compatiblePlugins()`, `bundledPlugins()`, `bundledModules()`, and `disablePlugins()` accept vararg strings, a `List<String>`, or a `Provider<List<String>>`.
 The singular `compatiblePlugin()`, `bundledPlugin()`, `bundledModule()`, and `disablePlugin()` methods also accept `Provider<String>` arguments.
 `localPlugin()` accepts a `String`, `File`, `Directory`, a provider of a local path, or a `ProjectDependency`.
@@ -61212,7 +61218,8 @@ Sources: [DumpBundledModulesTask](https://github.com/JetBrains/intellij-platform
 </tldr>
 
 Writes the selected IDE's bundled modules as sorted, distinct, tab-separated ID/name pairs, one per line.
-This ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+In `2.20.1`, this ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+In development builds after `2.20.1`, the task is cacheable and can be `UP-TO-DATE` when the IDE layout fingerprint and output are unchanged.
 It uses the same cached IDE layout index as [printBundledModules](#printBundledModules).
 
 ### 
@@ -61242,7 +61249,8 @@ Sources: [DumpBundledPluginsTask](https://github.com/JetBrains/intellij-platform
 </tldr>
 
 Writes sorted, distinct, tab-separated plugin ID/name pairs, one per line, using the same index as [printBundledPlugins](#printBundledPlugins).
-Like `dumpBundledModules`, this utility is ungrouped, always runs, and only rewrites changed content.
+In `2.20.1`, this ungrouped utility always runs and only rewrites changed content.
+In development builds after `2.20.1`, it is cacheable and can be `UP-TO-DATE` when the IDE layout fingerprint and output are unchanged.
 
 ### 
 
@@ -61273,6 +61281,8 @@ Sources: [DumpProductsReleasesTask](https://github.com/JetBrains/intellij-platfo
 Writes sorted, distinct, tab-separated product code, version, and channel values, one release per line.
 It includes all product types and channels from the minimum supported platform build, rather than using the current plugin's compatibility bounds or selecting only the latest releases.
 This ungrouped, untracked utility only rewrites changed content.
+In development builds after `2.20.1`, remote release listings used as inputs are reused for up to six hours; `--refresh-dependencies` revalidates them sooner.
+This freshness window applies to remote release-listing inputs, not to task execution or every release lookup.
 
 ### 
 
@@ -66534,14 +66544,12 @@ plugins {
 }
 ```
 
-Please note that the latest available JetBrains Runtime release is always resolved, which may lead to unexpected behaviors.
+The runtime resolver does not necessarily select the latest available JetBrains Runtime. It checks, in order, an explicit runtime dependency, the runtime bundled with the target IDE, a matching JVM toolchain, and finally the JVM running Gradle.
 
 ## Project SDK
 
-When building or running a project directly from the IDE, it is possible to specify JetBrains Runtime in Project Settings as a Project SDK.
-
-Provided JBR will be eventually resolved and passed to Gradle tasks for running.
-However, this setting is ignored when running a project directly from the command line or CI.
+The Project SDK is not a direct override for the runtime used by IDE tasks. If Gradle runs on the Project SDK, that JVM is considered only as the final fallback after the runtime dependency, bundled runtime, and matching toolchain.
+Command-line and CI builds use the JVM running Gradle and do not receive the IDE's Project SDK setting.
 
 
 
@@ -68112,16 +68120,14 @@ When targeting Multi-OS ZIP archives instead (`useInstaller = false`), the 1.x `
 
 ## How does the plugin behave in Gradle offline mode?
 
-The plugin fully honors Gradle's [--offline](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_execution_options) flag across its custom, out-of-band network paths, including the product releases listing, installer and IDE download URLs, [&quot;latest&quot;](tools-intellij-platform-gradle-plugin-dependencies-extension.html#target-versions-latest)/`LATEST-EAP-SNAPSHOT` resolution, JetBrains Marketplace listings, and `maven-metadata.xml` lookups.
+Gradle's [--offline](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_execution_options) mode lets Gradle resolve only artifacts already in its cache; an uncached Gradle-managed dependency fails to resolve.
+It is not a blanket guarantee that every custom network path in the plugin avoids the network or fails on a cache miss.
 
-When the build runs offline, the plugin reuses already-cached artifacts instead of reaching the network.
-If the required data isn't cached yet, it fails fast with a message naming the missing artifact instead of hanging or throwing an opaque network error:
+For example, `compatiblePlugin()` and `compatiblePlugins()` query the JetBrains Marketplace API without checking Gradle's offline flag.
+An uncached `intellijPlatformDiscover --kind=releases` can also produce a partial report rather than fail the build.
 
-```TEXT
-No cached version of <artifact> available for offline mode. Run the build once without the `--offline` flag to populate the cache, then retry.
-```
-
-Run the build once without `--offline` to populate the caches, then subsequent offline builds reuse them.
+For offline CI, pin the IntelliJ Platform Gradle Plugin version and populate the required Gradle and dependency caches before running offline.
+Verify that any custom network-backed operation has the data it needs; do not assume every plugin cache miss fails fast or avoids network access.
 
 ## The currently selected Java Runtime is not JetBrains Runtime (JBR)
 

@@ -230,7 +230,8 @@ Sources: [DumpBundledModulesTask](https://github.com/JetBrains/intellij-platform
 </tldr>
 
 Writes the selected IDE's bundled modules as sorted, distinct, tab-separated ID/name pairs, one per line.
-This ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+In `2.20.1`, this ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+In development builds after `2.20.1`, the task is cacheable and can be `UP-TO-DATE` when the IDE layout fingerprint and output are unchanged.
 It uses the same cached IDE layout index as [printBundledModules](#printBundledModules).
 
 ### 
@@ -260,7 +261,8 @@ Sources: [DumpBundledPluginsTask](https://github.com/JetBrains/intellij-platform
 </tldr>
 
 Writes sorted, distinct, tab-separated plugin ID/name pairs, one per line, using the same index as [printBundledPlugins](#printBundledPlugins).
-Like `dumpBundledModules`, this utility is ungrouped, always runs, and only rewrites changed content.
+In `2.20.1`, this ungrouped utility always runs and only rewrites changed content.
+In development builds after `2.20.1`, it is cacheable and can be `UP-TO-DATE` when the IDE layout fingerprint and output are unchanged.
 
 ### 
 
@@ -291,6 +293,8 @@ Sources: [DumpProductsReleasesTask](https://github.com/JetBrains/intellij-platfo
 Writes sorted, distinct, tab-separated product code, version, and channel values, one release per line.
 It includes all product types and channels from the minimum supported platform build, rather than using the current plugin's compatibility bounds or selecting only the latest releases.
 This ungrouped, untracked utility only rewrites changed content.
+In development builds after `2.20.1`, remote release listings used as inputs are reused for up to six hours; `--refresh-dependencies` revalidates them sooner.
+This freshness window applies to remote release-listing inputs, not to task execution or every release lookup.
 
 ### 
 
