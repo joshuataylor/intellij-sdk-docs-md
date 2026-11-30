@@ -1,12 +1,12 @@
 <!DOCTYPE html SYSTEM "about:legacy-compat">
-<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF" data-resizable-sidebar="true"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="built-on" content="2026-11-28T02:08:54.868357654"><!-- Google Tag Manager -->
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF" data-resizable-sidebar="true"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="built-on" content="2026-11-30T09:09:17.702840345"><!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
         new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-5P98');</script>
 <!-- End Google Tag Manager -->
-<title>Recipes | IntelliJ Platform Plugin SDK</title><script type="application/json" id="virtual-toc-data">[{"id":"run-a-custom-task-with-a-customized-sandbox-location","level":0,"title":"Run a custom task with a customized sandbox location","anchor":"#run-a-custom-task-with-a-customized-sandbox-location"},{"id":"access-intellij-platform-from-any-gradle-task","level":0,"title":"Access IntelliJ Platform from any Gradle task","anchor":"#access-intellij-platform-from-any-gradle-task"},{"id":"bundle-additional-files-with-the-plugin","level":0,"title":"Bundle additional files with the plugin","anchor":"#bundle-additional-files-with-the-plugin"},{"id":"adjust-ide-configuration-by-altering-sandbox-files","level":0,"title":"Adjust IDE configuration by altering sandbox files","anchor":"#adjust-ide-configuration-by-altering-sandbox-files"},{"id":"proguard-configuration","level":0,"title":"ProGuard configuration","anchor":"#proguard-configuration"},{"id":"run-the-ide-with-a-default-argument-provided","level":0,"title":"Run the IDE with a default argument provided","anchor":"#run-the-ide-with-a-default-argument-provided"},{"id":"run-the-ide-in-lightedit-mode","level":0,"title":"Run the IDE in LightEdit mode","anchor":"#run-the-ide-in-lightedit-mode"},{"id":"resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version","level":0,"title":"Resolve plugin from JetBrains Marketplace in the latest compatible version","anchor":"#resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version"},{"id":"generate-a-lexer-and-parser-with-grammar-kit","level":0,"title":"Generate a lexer and parser with Grammar-Kit","anchor":"#generate-a-lexer-and-parser-with-grammar-kit"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.27.0-b1156/app.css" rel="stylesheet"><link rel="manifest" href="https://www.jetbrains.com/site.webmanifest"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content="https://resources.jetbrains.com/storage/products/jetbrains/img/meta/preview.png"><!-- Open Graph --><meta property="og:title" content="Recipes | IntelliJ Platform Plugin SDK"><meta property="og:description" content=""><meta property="og:image" content="https://resources.jetbrains.com/storage/products/jetbrains/img/meta/preview.png"><meta property="og:site_name" content="IntelliJ Platform Plugin SDK Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-recipes.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@JBPlatform"><meta name="twitter:title" content="Recipes | IntelliJ Platform Plugin SDK"><meta name="twitter:description" content=""><meta name="twitter:creator" content="@JBPlatform"><meta name="twitter:image:src" content="https://resources.jetbrains.com/storage/products/jetbrains/img/meta/preview.png"><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+<title>Recipes | IntelliJ Platform Plugin SDK</title><script type="application/json" id="virtual-toc-data">[{"id":"diagnose-gradle-configuration","level":0,"title":"Diagnose Gradle configuration","anchor":"#diagnose-gradle-configuration"},{"id":"run-ui-tests-in-ci","level":0,"title":"Run UI tests in CI","anchor":"#run-ui-tests-in-ci"},{"id":"run-a-custom-task-with-a-customized-sandbox-location","level":0,"title":"Run a custom task with a customized sandbox location","anchor":"#run-a-custom-task-with-a-customized-sandbox-location"},{"id":"access-intellij-platform-from-any-gradle-task","level":0,"title":"Access IntelliJ Platform from any Gradle task","anchor":"#access-intellij-platform-from-any-gradle-task"},{"id":"bundle-additional-files-with-the-plugin","level":0,"title":"Bundle additional files with the plugin","anchor":"#bundle-additional-files-with-the-plugin"},{"id":"adjust-ide-configuration-by-altering-sandbox-files","level":0,"title":"Adjust IDE configuration by altering sandbox files","anchor":"#adjust-ide-configuration-by-altering-sandbox-files"},{"id":"proguard-configuration","level":0,"title":"ProGuard configuration","anchor":"#proguard-configuration"},{"id":"run-the-ide-with-a-default-argument-provided","level":0,"title":"Run the IDE with a default argument provided","anchor":"#run-the-ide-with-a-default-argument-provided"},{"id":"run-the-ide-in-lightedit-mode","level":0,"title":"Run the IDE in LightEdit mode","anchor":"#run-the-ide-in-lightedit-mode"},{"id":"resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version","level":0,"title":"Resolve plugin from JetBrains Marketplace in the latest compatible version","anchor":"#resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version"},{"id":"exclude-conflicting-libraries","level":0,"title":"Exclude conflicting libraries","anchor":"#exclude-conflicting-libraries"},{"id":"provide-a-subscription-key","level":0,"title":"Provide a subscription key to sandbox IDEs","anchor":"#provide-a-subscription-key"},{"id":"build-and-run-native-variants","level":0,"title":"Build and run native variants","anchor":"#build-and-run-native-variants"},{"id":"try-the-latest-ide-installer","level":0,"title":"Try the latest IDE installer","anchor":"#try-the-latest-ide-installer"},{"id":"generate-a-lexer-and-parser-with-grammar-kit","level":0,"title":"Generate a lexer and parser with Grammar-Kit","anchor":"#generate-a-lexer-and-parser-with-grammar-kit"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.27.0-b1156/app.css" rel="stylesheet"><link rel="manifest" href="https://www.jetbrains.com/site.webmanifest"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content="https://resources.jetbrains.com/storage/products/jetbrains/img/meta/preview.png"><!-- Open Graph --><meta property="og:title" content="Recipes | IntelliJ Platform Plugin SDK"><meta property="og:description" content=""><meta property="og:image" content="https://resources.jetbrains.com/storage/products/jetbrains/img/meta/preview.png"><meta property="og:site_name" content="IntelliJ Platform Plugin SDK Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-recipes.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@JBPlatform"><meta name="twitter:title" content="Recipes | IntelliJ Platform Plugin SDK"><meta name="twitter:description" content=""><meta name="twitter:creator" content="@JBPlatform"><meta name="twitter:image:src" content="https://resources.jetbrains.com/storage/products/jetbrains/img/meta/preview.png"><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
     "@context": "http://schema.org",
     "@type": "WebPage",
     "@id": "https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-recipes.html#webpage",
@@ -24,7 +24,27 @@
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5P98"
                   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>IntelliJ Platform Plugin SDK  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="tools_intellij_platform_gradle_plugin_recipes" id="tools_intellij_platform_gradle_plugin_recipes.md">Recipes</h1><section class="chapter"><h2 id="run-a-custom-task-with-a-customized-sandbox-location" data-toc="run-a-custom-task-with-a-customized-sandbox-location">Run a custom task with a customized sandbox location</h2><p id="z7ifbc_13">To create a custom task with the sandbox directory specified outside the default <span class="filepath" id="z7ifbc_17">build/idea-sandbox/[TYPE]-[VERSION]/</span> location, pass the new location to its <code class="code" id="z7ifbc_18">prepareSandboxTask</code> sandbox producer configuration:</p><div class="tabs" id="z7ifbc_14" data-group="languages" data-anchors="[z7ifbc_19,z7ifbc_20]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_19" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+<div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>IntelliJ Platform Plugin SDK  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="tools_intellij_platform_gradle_plugin_recipes" id="tools_intellij_platform_gradle_plugin_recipes.md">Recipes</h1><section class="chapter"><h2 id="diagnose-gradle-configuration" data-toc="diagnose-gradle-configuration" data-label-id="gradle-plugin-2.20.0">Diagnose Gradle configuration</h2><p id="-ekyvsc_20">The <a href="tools-intellij-platform-gradle-plugin-tasks.html#json-reports" id="-ekyvsc_30">JSON reporting tasks</a> provide project metadata and diagnostics without compiling or launching an IDE. Start with <a href="tools-intellij-platform-gradle-plugin-tasks.html#intellijPlatformInfo" id="-ekyvsc_31" data-tooltip="Reports project context and available workflows without resolving an IDE by default."><code class="code" id="-ekyvsc_32">intellijPlatformInfo</code></a>, which reports the declared setup and available commands without resolving an IDE by default.</p><p id="-ekyvsc_21">For automation, use a fresh output directory for each invocation. The following examples use a POSIX shell and <code class="code" id="-ekyvsc_33">jq</code> to read the JSON files:</p><div class="code-block" data-lang="bash">
+mkdir -p build/reports/intellij-platform || exit 1
+report_dir=$(mktemp -d &quot;$PWD/build/reports/intellij-platform/info.XXXXXX&quot;) || exit 1
+./gradlew intellijPlatformInfo --output=&quot;$report_dir/info.json&quot; &amp;&amp;
+  jq '.data' &quot;$report_dir/info.json&quot;
+</div><p id="-ekyvsc_23">In a multi-project build, qualify the task, for example <code class="code" id="-ekyvsc_34">:plugin:intellijPlatformInfo</code>. An absolute <code class="code" id="-ekyvsc_35">--output</code> path avoids ambiguity because relative output paths are resolved against the task's project.</p><p id="-ekyvsc_24">If the declared settings do not explain the problem, run <a href="tools-intellij-platform-gradle-plugin-tasks.html#intellijPlatformDoctor" id="-ekyvsc_36" data-tooltip="Reports actionable configuration diagnostics against the resolved IDE."><code class="code" id="-ekyvsc_37">intellijPlatformDoctor</code></a>. Doctor resolves the target IDE and patches the plugin descriptor, so it can download the IDE and dependencies. It reports suggested fixes but does not apply them.</p><div class="code-block" data-lang="bash">
+mkdir -p build/reports/intellij-platform || exit 1
+report_dir=$(mktemp -d &quot;$PWD/build/reports/intellij-platform/doctor.XXXXXX&quot;) || exit 1
+gradle_status=0
+./gradlew intellijPlatformDoctor --fail-on=error \
+  --output=&quot;$report_dir/doctor.json&quot; || gradle_status=$?
+if test -f &quot;$report_dir/doctor.json&quot;; then
+  jq '{status, issues: [.issues[] | select(.suppressed == false)], unavailable}' \
+    &quot;$report_dir/doctor.json&quot; || exit 1
+fi
+exit &quot;$gradle_status&quot;
+</div><p id="-ekyvsc_26">Doctor writes the report before failing on findings selected by <code class="code" id="-ekyvsc_38">--fail-on</code>. Configuration errors, invalid options, or an unwritable destination can prevent a report from being written. Keep the Gradle exit status, check whether the new file exists, and inspect its <code class="code" id="-ekyvsc_39">status</code>, <code class="code" id="-ekyvsc_40">issues</code>, and <code class="code" id="-ekyvsc_41">unavailable</code> fields; the presence of a report alone does not mean the command succeeded. Do not read a previous run's default report after a failed invocation or parse Gradle's console output as JSON.</p><p id="-ekyvsc_27">For further investigation:</p><ul class="list _bullet" id="-ekyvsc_28"><li class="list__item" id="-ekyvsc_42"><p id="-ekyvsc_45">Use <a href="tools-intellij-platform-gradle-plugin-tasks.html#intellijPlatformDiscover" id="-ekyvsc_46" data-tooltip="Discovers bundled plugins, modules, or product releases as a filtered JSON catalog."><code class="code" id="-ekyvsc_47">intellijPlatformDiscover</code></a> to find bundled plugin or module IDs, or query candidate IDE releases.</p></li><li class="list__item" id="-ekyvsc_43"><p id="-ekyvsc_48">Use <a href="tools-intellij-platform-gradle-plugin-tasks.html#intellijPlatformSdk" id="-ekyvsc_49" data-tooltip="Maps the selected SDK's owners, archives, compilation classpath, and local sources."><code class="code" id="-ekyvsc_50">intellijPlatformSdk</code></a> to locate resolved SDK archives, sources, and classpath owners.</p></li><li class="list__item" id="-ekyvsc_44"><p id="-ekyvsc_51">Use <a href="tools-intellij-platform-gradle-plugin-tasks.html#intellijPlatformCompatibilityMatrix" id="-ekyvsc_52" data-tooltip="Reports declared compatibility bounds and configured targets without verification."><code class="code" id="-ekyvsc_53">intellijPlatformCompatibilityMatrix</code></a> to inspect declared compatibility and configured verification targets, not proof of successful verification.</p></li></ul><p id="-ekyvsc_29">Review reports before sharing them: SDK and project paths can identify the local machine.</p></section><section class="chapter"><h2 id="run-ui-tests-in-ci" data-toc="run-ui-tests-in-ci" data-label-id="gradle-plugin-2.20.0">Run UI tests in CI</h2><p id="-ekyvsc_55">The main plugin provides the Starter-based <a href="tools-intellij-platform-gradle-plugin-tasks.html#testIdeUi" id="-ekyvsc_62" data-tooltip="Runs the IDE instance with the developed plugin and Starter framework for UI testing."><code class="code" id="-ekyvsc_68">testUi</code></a> task and a separate <code class="code" id="-ekyvsc_63">testUi</code> source set. Place UI tests in <span class="filepath" id="-ekyvsc_64">src/testUi/java</span> or, with the Kotlin JVM plugin, <span class="filepath" id="-ekyvsc_65">src/testUi/kotlin</span>, and resources in <span class="filepath" id="-ekyvsc_66">src/testUi/resources</span>. The task uses JUnit Platform and adds the Starter test-framework dependencies automatically. See <a href="integration-tests-intro.html" id="-ekyvsc_67" data-tooltip="Walkthrough how to create the first integration tests.">Introduction to Integration Tests</a> for writing Starter tests.</p><p id="-ekyvsc_56">Keep UI execution in a separate CI job with the display and operating-system dependencies required by the tests. The task is not part of <code class="code" id="-ekyvsc_69">check</code>, so invoke it explicitly:</p><div class="code-block" data-lang="bash">
+./gradlew testUi
+</div><p id="-ekyvsc_58">To run a smaller suite, use Gradle's test filter:</p><div class="code-block" data-lang="bash">
+./gradlew testUi --tests 'com.example.ui.SmokeTest'
+</div><p id="-ekyvsc_60">Collect <span class="filepath" id="-ekyvsc_70">build/reports/tests/testUi/</span> and <span class="filepath" id="-ekyvsc_71">build/test-results/testUi/</span> as CI artifacts, including when tests fail. Keep the usual <code class="code" id="-ekyvsc_72">check</code> and <code class="code" id="-ekyvsc_73">verifyPlugin</code> jobs separate from this IDE-based execution. The verifier's <a href="tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-ides" id="-ekyvsc_74">automatic IDE selection</a> remains useful for tracking recommended targets, but the selected matrix can change as the release catalog changes.</p><p id="-ekyvsc_61">For additional IDE targets, register named entries in <a href="tools-intellij-platform-gradle-plugin-testing-extension.html#intellijPlatformTesting" id="-ekyvsc_75"><code class="code" id="-ekyvsc_77">intellijPlatformTesting.testIdeUi</code></a>. The container name remains <code class="code" id="-ekyvsc_76">testIdeUi</code>; it is not the name of the built-in execution task.</p></section><section class="chapter"><h2 id="run-a-custom-task-with-a-customized-sandbox-location" data-toc="run-a-custom-task-with-a-customized-sandbox-location">Run a custom task with a customized sandbox location</h2><p id="-ekyvsc_78">To run a custom task with a different sandbox directory, configure its <a href="tools-intellij-platform-gradle-plugin-testing-extension.html#preparesandboxtask" id="-ekyvsc_82"><code class="code" id="-ekyvsc_84">prepareSandboxTask</code></a> sandbox producer. To relocate all sandboxes instead, set <a href="tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-sandboxContainer" id="-ekyvsc_83"><code class="code" id="-ekyvsc_85">intellijPlatform.sandboxContainer</code></a>.</p><div class="tabs" id="-ekyvsc_79" data-group="languages" data-anchors="[-ekyvsc_86,-ekyvsc_87]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_86" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 val runWithCustomSandbox by intellijPlatformTesting.runIde.registering {
   // ...
 
@@ -33,7 +53,7 @@ val runWithCustomSandbox by intellijPlatformTesting.runIde.registering {
     sandboxSuffix = &quot;&quot;
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_20" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_87" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 intellijPlatformTesting.runIde {
   runWithCustomSandbox {
     // ...
@@ -44,7 +64,7 @@ intellijPlatformTesting.runIde {
     }
   }
 }
-</div></div></div><p id="z7ifbc_15">This will result in the following sandbox structure:</p><div class="code-block" data-lang="none">
+</div></div></div><p id="-ekyvsc_80">This will result in the following sandbox structure:</p><div class="code-block" data-lang="none">
 build/
 ├── custom-sandbox
 │   ├── config
@@ -52,7 +72,7 @@ build/
 │   ├── plugins
 │   └── system
 ...
-</div></section><section class="chapter"><h2 id="access-intellij-platform-from-any-gradle-task" data-toc="access-intellij-platform-from-any-gradle-task">Access IntelliJ Platform from any Gradle task</h2><p id="z7ifbc_23">With <a href="tools-intellij-platform-gradle-plugin-task-awares.html" id="z7ifbc_26" data-tooltip="IntelliJ Platform Gradle Plugin task `*Aware` interfaces.">Task Awares</a> it is possible to enhance any Gradle task with features provided with the IntelliJ Platform Gradle Plugin.</p><div class="tabs" id="z7ifbc_24" data-group="languages" data-anchors="[z7ifbc_27,z7ifbc_28]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_27" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></section><section class="chapter"><h2 id="access-intellij-platform-from-any-gradle-task" data-toc="access-intellij-platform-from-any-gradle-task">Access IntelliJ Platform from any Gradle task</h2><p id="-ekyvsc_90">With <a href="tools-intellij-platform-gradle-plugin-task-awares.html" id="-ekyvsc_93" data-tooltip="IntelliJ Platform Gradle Plugin task `*Aware` interfaces.">Task Awares</a> it is possible to enhance any Gradle task with features provided with the IntelliJ Platform Gradle Plugin.</p><div class="tabs" id="-ekyvsc_91" data-group="languages" data-anchors="[-ekyvsc_94,-ekyvsc_95]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_94" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 import org.jetbrains.intellij.platform.gradle.tasks.aware.IntelliJPlatformVersionAware
 
 abstract class MyTask : DefaultTask(), IntelliJPlatformVersionAware
@@ -63,7 +83,7 @@ val myTask by tasks.registering(MyTask::class) {
     println(&quot;productInfo.buildNumber = ${productInfo.buildNumber}&quot;)
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_28" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_95" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 import org.jetbrains.intellij.platform.gradle.tasks.aware.IntelliJPlatformVersionAware
 
 abstract class MyTask extends DefaultTask implements IntelliJPlatformVersionAware {}
@@ -74,7 +94,7 @@ tasks.register('myTask', MyTask) {
     println(&quot;productInfo.buildNumber = ${productInfo.buildNumber}&quot;)
   }
 }
-</div></div></div><p id="z7ifbc_25">As soon as the registered task inherits from a <code class="code" id="z7ifbc_31">*Aware</code> interface, such as <a href="tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware" id="z7ifbc_32"><code class="code" id="z7ifbc_33">IntelliJPlatformVersionAware</code></a>, all the related information will be injected during the configuration phase.</p></section><section class="chapter"><h2 id="bundle-additional-files-with-the-plugin" data-toc="bundle-additional-files-with-the-plugin">Bundle additional files with the plugin</h2><p id="z7ifbc_34">Additional files can be bundled by adding them to the plugin directory when preparing the sandbox:</p><div class="tabs" id="z7ifbc_35" data-group="languages" data-anchors="[z7ifbc_40,z7ifbc_41]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_40" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></div></div><p id="-ekyvsc_92">As soon as the registered task inherits from a <code class="code" id="-ekyvsc_98">*Aware</code> interface, such as <a href="tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware" id="-ekyvsc_99"><code class="code" id="-ekyvsc_100">IntelliJPlatformVersionAware</code></a>, all the related information will be injected during the configuration phase.</p></section><section class="chapter"><h2 id="bundle-additional-files-with-the-plugin" data-toc="bundle-additional-files-with-the-plugin">Bundle additional files with the plugin</h2><p id="-ekyvsc_101">Additional files can be bundled by adding them to the plugin directory when preparing the sandbox:</p><div class="tabs" id="-ekyvsc_102" data-group="languages" data-anchors="[-ekyvsc_107,-ekyvsc_108]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_107" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 tasks {
   prepareSandbox {
     from(layout.projectDirectory.dir(&quot;extraFiles&quot;)) {
@@ -82,12 +102,15 @@ tasks {
     }
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_41" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
-tasks.named('prepareSandbox', PrepareSandboxTask) {
-  from layout.projectDirectory.dir('extraFiles')
-  into it.pluginName.map { &quot;$it/extra&quot; }
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_108" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+
+tasks.named('prepareSandbox', PrepareSandboxTask) { task -&gt;
+  from(layout.projectDirectory.dir('extraFiles')) {
+    into(task.pluginName.map { &quot;$it/extra&quot; })
+  }
 }
-</div></div></div><p id="z7ifbc_36">To apply that to the custom task, use the <a href="tools-intellij-platform-gradle-plugin-testing-extension.html#preparesandboxtask" id="z7ifbc_44"><code class="code" id="z7ifbc_45">prepareSandboxTask</code></a> reference:</p><div class="tabs" id="z7ifbc_37" data-group="languages" data-anchors="[z7ifbc_46,z7ifbc_47]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_46" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></div></div><p id="-ekyvsc_103">To apply that to the custom task, use the <a href="tools-intellij-platform-gradle-plugin-testing-extension.html#preparesandboxtask" id="-ekyvsc_111"><code class="code" id="-ekyvsc_112">prepareSandboxTask</code></a> reference:</p><div class="tabs" id="-ekyvsc_104" data-group="languages" data-anchors="[-ekyvsc_113,-ekyvsc_114]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_113" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 val runWithCustomSandbox by intellijPlatformTesting.runIde.registering {
   // ...
 
@@ -97,7 +120,7 @@ val runWithCustomSandbox by intellijPlatformTesting.runIde.registering {
     }
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_47" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_114" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 intellijPlatformTesting.runIde {
   runWithCustomSandbox {
     // ...
@@ -108,25 +131,31 @@ intellijPlatformTesting.runIde {
     }
   }
 }
-</div></div></div><p id="z7ifbc_38">It is possible to apply that to all <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="z7ifbc_50" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="z7ifbc_51">PrepareSandboxTask</code></a> with:</p><div class="tabs" id="z7ifbc_39" data-group="languages" data-anchors="[z7ifbc_52,z7ifbc_53]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_52" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></div></div><p id="-ekyvsc_105">It is possible to apply that to all <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="-ekyvsc_117" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="-ekyvsc_118">PrepareSandboxTask</code></a> with:</p><div class="tabs" id="-ekyvsc_106" data-group="languages" data-anchors="[-ekyvsc_119,-ekyvsc_120]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_119" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+
 tasks {
-  withType&lt;PrepareSandboxTask&gt; {
+  withType&lt;PrepareSandboxTask&gt;().configureEach {
     from(...) {
       into(...)
     }
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_53" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
-tasks {
-  withType(PrepareSandboxTask) {
-    from(...)
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_120" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+
+tasks.withType(PrepareSandboxTask).configureEach {
+  from(...) {
     into(...)
   }
 }
-</div></div></div></section><section class="chapter"><h2 id="adjust-ide-configuration-by-altering-sandbox-files" data-toc="adjust-ide-configuration-by-altering-sandbox-files">Adjust IDE configuration by altering sandbox files</h2><p id="z7ifbc_56">When starting the IDE locally with <a href="tools-intellij-platform-gradle-plugin-tasks.html#runIde" id="z7ifbc_59" data-tooltip="Runs the IDE instance using the currently selected IntelliJ Platform with the built plugin loaded."><code class="code" id="z7ifbc_61">runIde</code></a> task or running tests, the IDE creates and updates configuration files within the sandbox directory. Those files may be related to trusted paths, macros, recent projects, custom plugins, color schemes, etc. However, when running the <code class="code" id="z7ifbc_60">clean</code> task, all configuration files are wiped and do not persist between sessions.</p><p id="z7ifbc_57">Sometimes, it may be worth recreating such configuration, yet with the <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="z7ifbc_62" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="z7ifbc_65">prepareSandbox</code></a> task for those configurations to persist. The following example marks the project located in the <span class="filepath" id="z7ifbc_63">$USER_HOME$/IdeaProjects/GradleProject</span> directory as trusted, like when the user clicks on the <span class="emphasis" id="z7ifbc_64">Trust Project</span> dialog when opening it for the first time.</p><div class="code-block" data-lang="kotlin">
-tasks.withType&lt;PrepareSandboxTask&gt; {
+</div></div></div></section><section class="chapter"><h2 id="adjust-ide-configuration-by-altering-sandbox-files" data-toc="adjust-ide-configuration-by-altering-sandbox-files">Adjust IDE configuration by altering sandbox files</h2><p id="-ekyvsc_123">When starting the IDE locally with <a href="tools-intellij-platform-gradle-plugin-tasks.html#runIde" id="-ekyvsc_126" data-tooltip="Runs the IDE instance using the currently selected IntelliJ Platform with the built plugin loaded."><code class="code" id="-ekyvsc_130">runIde</code></a> task or running tests, the IDE creates and updates configuration files within the sandbox directory. Those files may be related to trusted paths, macros, recent projects, custom plugins, color schemes, etc. By default, sandboxes are stored under <span class="filepath" id="-ekyvsc_127">.intellijPlatform/sandbox/</span>, outside the build directory, and survive the <code class="code" id="-ekyvsc_128">clean</code> task. Use <a href="tools-intellij-platform-gradle-plugin-tasks.html#cleanSandbox" id="-ekyvsc_129" data-tooltip="Cleans sandbox data produced for the current Gradle project."><code class="code" id="-ekyvsc_131">cleanSandbox</code></a> to remove them.</p><p id="-ekyvsc_124">To recreate configuration files after cleaning a sandbox, customize the <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="-ekyvsc_132" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="-ekyvsc_135">prepareSandbox</code></a> task. The following example marks the project located in the <span class="filepath" id="-ekyvsc_133">$USER_HOME$/IdeaProjects/GradleProject</span> directory as trusted, like when the user clicks on the <span class="emphasis" id="-ekyvsc_134">Trust Project</span> dialog when opening it for the first time.</p><div class="code-block" data-lang="kotlin">
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+
+tasks.withType&lt;PrepareSandboxTask&gt;().configureEach {
   doLast {
     val trustedPathsFile = sandboxConfigDirectory.file(&quot;options/trusted-paths.xml&quot;).get().asFile
+    trustedPathsFile.parentFile.mkdirs()
 
     trustedPathsFile.writeText(
       &quot;&quot;&quot;
@@ -143,7 +172,7 @@ tasks.withType&lt;PrepareSandboxTask&gt; {
     )
   }
 }
-</div></section><section class="chapter"><h2 id="proguard-configuration" data-toc="proguard-configuration">ProGuard configuration</h2><p id="z7ifbc_66">To configure <a href="https://github.com/Guardsquare/proguard" id="z7ifbc_70" data-external="true" rel="noopener noreferrer" target="_blank">ProGuard</a>, intercept the <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="z7ifbc_71" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="z7ifbc_73">prepareSandbox</code></a> task and replace the plugin Jar archive produced by the <a href="tools-intellij-platform-gradle-plugin-tasks.html#composedJar" id="z7ifbc_72" data-tooltip="Composes a final JAR by combining the base JAR, and instrumented classes, and declared submodules."><code class="code" id="z7ifbc_74">composedJar</code></a> task with the obfuscated/minified file.</p><p id="z7ifbc_67">First, define the ProGuard Jar archive location and store it inside the <span class="filepath" id="z7ifbc_75">build/libs/</span> directory. Pass the output ProGuard location to the <code class="code" id="z7ifbc_76">outjars()</code> helper and use it as a new sandbox input for <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox-pluginJar" id="z7ifbc_77"><code class="code" id="z7ifbc_78">prepareSandbox.pluginJar</code></a>.</p><p id="z7ifbc_68">Finally, pass the <a href="tools-intellij-platform-gradle-plugin-tasks.html#composedJar-archiveFile" id="z7ifbc_79"><code class="code" id="z7ifbc_81">composedJar.archiveFile</code></a> to the <code class="code" id="z7ifbc_80">injars()</code> helper.</p><div class="tabs" id="z7ifbc_69" data-group="languages" data-anchors="[z7ifbc_82,z7ifbc_83]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_82" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></section><section class="chapter"><h2 id="proguard-configuration" data-toc="proguard-configuration">ProGuard configuration</h2><p id="-ekyvsc_136">To configure <a href="https://github.com/Guardsquare/proguard" id="-ekyvsc_140" data-external="true" rel="noopener noreferrer" target="_blank">ProGuard</a>, intercept the <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="-ekyvsc_141" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="-ekyvsc_143">prepareSandbox</code></a> task and replace the plugin Jar archive produced by the <a href="tools-intellij-platform-gradle-plugin-tasks.html#composedJar" id="-ekyvsc_142" data-tooltip="Composes a final JAR by combining the base JAR, and instrumented classes, and declared submodules."><code class="code" id="-ekyvsc_144">composedJar</code></a> task with the obfuscated/minified file.</p><p id="-ekyvsc_137">First, define the ProGuard Jar archive location and store it inside the <span class="filepath" id="-ekyvsc_145">build/libs/</span> directory. Pass the output ProGuard location to the <code class="code" id="-ekyvsc_146">outjars()</code> helper and use it as a new sandbox input for <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox-pluginJar" id="-ekyvsc_147"><code class="code" id="-ekyvsc_148">prepareSandbox.pluginJar</code></a>.</p><p id="-ekyvsc_138">Finally, pass the <a href="tools-intellij-platform-gradle-plugin-tasks.html#composedJar-archiveFile" id="-ekyvsc_149"><code class="code" id="-ekyvsc_151">composedJar.archiveFile</code></a> to the <code class="code" id="-ekyvsc_150">injars()</code> helper.</p><div class="tabs" id="-ekyvsc_139" data-group="languages" data-anchors="[-ekyvsc_152,-ekyvsc_153]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_152" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 import proguard.gradle.ProGuardTask
 
 buildscript {
@@ -159,7 +188,7 @@ tasks {
   val proguardJar = layout.buildDirectory.file(&quot;libs/$name-$version-proguard.jar&quot;)
 
   val proguard by registering(ProGuardTask::class) {
-    injars(composedJar.map { it.archiveFile })
+    injars(composedJar.flatMap { it.archiveFile })
     outjars(proguardJar)
 
     // ...
@@ -170,7 +199,7 @@ tasks {
     dependsOn(proguard)
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_83" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_153" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 import proguard.gradle.ProGuardTask
 
 buildscript {
@@ -195,7 +224,7 @@ prepareSandbox {
   pluginJar = proguardJar
   dependsOn(proguard)
 }
-</div></div></div></section><section class="chapter"><h2 id="run-the-ide-with-a-default-argument-provided" data-toc="run-the-ide-with-a-default-argument-provided">Run the IDE with a default argument provided</h2><p id="z7ifbc_86">When running the IDE from the command line, you can pass an argument, like a path to the project or file, to open it automatically. This is also possible when using the <a href="tools-intellij-platform-gradle-plugin-tasks.html#runIde" id="z7ifbc_88" data-tooltip="Runs the IDE instance using the currently selected IntelliJ Platform with the built plugin loaded."><code class="code" id="z7ifbc_89">runIde</code></a> task:</p><div class="tabs" id="z7ifbc_87" data-group="languages" data-anchors="[z7ifbc_90,z7ifbc_91]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_90" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></div></div></section><section class="chapter"><h2 id="run-the-ide-with-a-default-argument-provided" data-toc="run-the-ide-with-a-default-argument-provided">Run the IDE with a default argument provided</h2><p id="-ekyvsc_156">When running the IDE from the command line, you can pass an argument, like a path to the project or file, to open it automatically. This is also possible when using the <a href="tools-intellij-platform-gradle-plugin-tasks.html#runIde" id="-ekyvsc_158" data-tooltip="Runs the IDE instance using the currently selected IntelliJ Platform with the built plugin loaded."><code class="code" id="-ekyvsc_159">runIde</code></a> task:</p><div class="tabs" id="-ekyvsc_157" data-group="languages" data-anchors="[-ekyvsc_160,-ekyvsc_161]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_160" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 tasks {
   runIde {
     argumentProviders += CommandLineArgumentProvider {
@@ -203,21 +232,21 @@ tasks {
     }
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_91" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_161" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 runIde {
   argumentProviders.add({
     ['/path/to/the/project']
   } as CommandLineArgumentProvider)
 }
-</div></div></div></section><section class="chapter"><h2 id="run-the-ide-in-lightedit-mode" data-toc="run-the-ide-in-lightedit-mode">Run the IDE in LightEdit mode</h2><p id="z7ifbc_94">Pass the IntelliJ IDEA <code class="code" id="z7ifbc_98">-e</code> or <code class="code" id="z7ifbc_99">--edit</code> argument to <a href="tools-intellij-platform-gradle-plugin-tasks.html#runIde" id="z7ifbc_100" data-tooltip="Runs the IDE instance using the currently selected IntelliJ Platform with the built plugin loaded."><code class="code" id="z7ifbc_101">runIde</code></a> to open a file in LightEdit mode:</p><div class="code-block" data-lang="bash">
+</div></div></div></section><section class="chapter"><h2 id="run-the-ide-in-lightedit-mode" data-toc="run-the-ide-in-lightedit-mode">Run the IDE in LightEdit mode</h2><p id="-ekyvsc_164">Pass the IntelliJ IDEA <code class="code" id="-ekyvsc_168">-e</code> or <code class="code" id="-ekyvsc_169">--edit</code> argument to <a href="tools-intellij-platform-gradle-plugin-tasks.html#runIde" id="-ekyvsc_170" data-tooltip="Runs the IDE instance using the currently selected IntelliJ Platform with the built plugin loaded."><code class="code" id="-ekyvsc_171">runIde</code></a> to open a file in LightEdit mode:</p><div class="code-block" data-lang="bash">
 ./gradlew runIde --args='-e /absolute/path/to/file'
-</div><p id="z7ifbc_96">Omit the file path to open an empty LightEdit window. To keep this setup as a separate reusable task, register a custom <code class="code" id="z7ifbc_102">runIde</code> task:</p><div class="tabs" id="z7ifbc_97" data-group="languages" data-anchors="[z7ifbc_103,z7ifbc_104]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_103" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div><p id="-ekyvsc_166">Omit the file path to open an empty LightEdit window. To keep this setup as a separate reusable task, register a custom <code class="code" id="-ekyvsc_172">runIde</code> task:</p><div class="tabs" id="-ekyvsc_167" data-group="languages" data-anchors="[-ekyvsc_173,-ekyvsc_174]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_173" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 val runIdeLightEdit by intellijPlatformTesting.runIde.registering {
   task {
     args(&quot;-e&quot;, project.layout.projectDirectory.file(&quot;README.md&quot;).asFile.absolutePath)
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_104" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_174" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 intellijPlatformTesting.runIde {
   runIdeLightEdit {
     task {
@@ -225,49 +254,110 @@ intellijPlatformTesting.runIde {
     }
   }
 }
-</div></div></div></section><section class="chapter"><h2 id="resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version" data-toc="resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version">Resolve plugin from JetBrains Marketplace in the latest compatible version</h2><p id="z7ifbc_107">When setting a dependency on an external plugin from JetBrains Marketplace, it is necessary to provide its ID and version in <code class="code" id="z7ifbc_110">pluginId:version</code> notation. However, it is possible to request JetBrains Marketplace API for the compatible plugin updates with the given IntelliJ Platform build version.</p><p id="z7ifbc_108">The following snippet requests the API using the current IntelliJ Platform type and build version, and picks the first available version, which is later passed to the common <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#plugins" id="z7ifbc_111"><code class="code" id="z7ifbc_112">plugin()</code></a> dependency helper.</p><div class="code-block" data-lang="kotlin">
-import org.jetbrains.intellij.platform.gradle.extensions.IntelliJPlatformDependenciesExtension
-import org.jetbrains.intellij.pluginRepository.PluginRepositoryFactory
-
-val IntelliJPlatformDependenciesExtension.pluginRepository by lazy {
-    PluginRepositoryFactory.create(&quot;https://plugins.jetbrains.com&quot;)
-}
-
-fun IntelliJPlatformDependenciesExtension.pluginsInLatestCompatibleVersion(vararg pluginIds: String) =
-    plugins(provider {
-        pluginIds.map { pluginId -&gt;
-            val platformType = intellijPlatform.productInfo.productCode
-            val platformVersion = intellijPlatform.productInfo.buildNumber
-
-            val plugin = pluginRepository.pluginManager.searchCompatibleUpdates(
-                build = &quot;$platformType-$platformVersion&quot;,
-                xmlIds = listOf(pluginId),
-            ).firstOrNull()
-                ?: throw GradleException(&quot;No plugin update with id='$pluginId' compatible with '$platformType-$platformVersion' found in JetBrains Marketplace&quot;)
-
-            &quot;${plugin.pluginXmlId}:${plugin.version}&quot;
-        }
-    })
-
+</div></div></div></section><section class="chapter"><h2 id="resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version" data-toc="resolve-plugin-from-jetbrains-marketplace-in-the-latest-compatible-version">Resolve plugin from JetBrains Marketplace in the latest compatible version</h2><p id="-ekyvsc_177">Use the built-in <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#plugins" id="-ekyvsc_180"><code class="code" id="-ekyvsc_181">compatiblePlugin()</code> or <code class="code" id="-ekyvsc_182">compatiblePlugins()</code></a> helpers to select a JetBrains Marketplace plugin version compatible with the target IntelliJ Platform.</p><div class="tabs" id="-ekyvsc_178" data-group="languages" data-anchors="[-ekyvsc_183,-ekyvsc_184]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_183" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 dependencies {
-    // ...
-
-    intellijPlatform {
-        // ...
-        pluginsInLatestCompatibleVersion(&quot;org.coffeescript&quot;, ...)
-    }
+  intellijPlatform {
+    intellijIdea(&quot;2026.3&quot;)
+    compatiblePlugin(&quot;org.intellij.scala&quot;)
+  }
 }
-</div></section><section class="chapter"><h2 id="generate-a-lexer-and-parser-with-grammar-kit" data-toc="generate-a-lexer-and-parser-with-grammar-kit">Generate a lexer and parser with Grammar-Kit</h2><p id="z7ifbc_113">The <a href="tools-intellij-platform-gradle-plugin-plugins.html#grammarkit" id="z7ifbc_123" data-tooltip="Adds GrammarKit and JFlex tasks for generating parsers and lexers.">GrammarKit</a> sub-plugin adds the <a href="tools-intellij-platform-gradle-plugin-tasks.html#generateLexer" id="z7ifbc_124" data-tooltip="Generates a lexer with JFlex for IntelliJ Platform GrammarKit projects."><code class="code" id="z7ifbc_129">generateLexer</code></a> and <a href="tools-intellij-platform-gradle-plugin-tasks.html#generateParser" id="z7ifbc_125" data-tooltip="Generates a parser with GrammarKit for IntelliJ Platform projects."><code class="code" id="z7ifbc_130">generateParser</code></a> tasks for generating a <a href="custom-language-support.html" id="z7ifbc_126" data-tooltip="Supporting custom languages overview.">custom language</a> lexer and parser from <a href="https://github.com/JetBrains/Grammar-Kit" id="z7ifbc_127" data-external="true" rel="noopener noreferrer" target="_blank">Grammar-Kit</a> sources. It is not applied by the main plugin, so apply it explicitly next to <code class="code" id="z7ifbc_128">org.jetbrains.intellij.platform</code>:</p><div class="tabs" id="z7ifbc_114" data-group="languages" data-anchors="[z7ifbc_131,z7ifbc_132]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_131" data-sync-tabs="kotlin" data-title="Kotlin"><p id="z7ifbc_133"><span class="filepath" id="z7ifbc_135">build.gradle.kts</span></p><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_184" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+dependencies {
+  intellijPlatform {
+    intellijIdea('2026.3')
+    compatiblePlugin('org.intellij.scala')
+  }
+}
+</div></div></div><p id="-ekyvsc_179">The selected version can change as compatible updates are published. For reproducible builds, resolve a compatible version and then pin it explicitly with <code class="code" id="-ekyvsc_187">plugin(id, version)</code>.</p></section><section class="chapter"><h2 id="exclude-conflicting-libraries" data-toc="exclude-conflicting-libraries" data-label-id="gradle-plugin-2.19.0">Exclude conflicting libraries</h2><p id="-ekyvsc_189">A plugin dependency's configuration block can exclude libraries bundled by that plugin. Use this when a dependency ships a library that conflicts with the version required by the project:</p><div class="tabs" id="-ekyvsc_190" data-group="languages" data-anchors="[-ekyvsc_195,-ekyvsc_196]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_195" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+dependencies {
+  intellijPlatform {
+    plugin(&quot;com.example.dependency&quot;, &quot;1.0.0&quot;) {
+      excludeBundledLibrary(&quot;legacy-*.jar&quot;)
+    }
+  }
+}
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_196" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+dependencies {
+  intellijPlatform {
+    plugin('com.example.dependency', '1.0.0', '') {
+      excludeBundledLibrary('legacy-*.jar')
+    }
+  }
+}
+</div></div></div><p id="-ekyvsc_191">Replace the example plugin ID, version, and pattern with the dependency being configured. Patterns are relative to its <span class="filepath" id="-ekyvsc_199">lib/</span> and <span class="filepath" id="-ekyvsc_200">lib/modules/</span> directories. They affect both classpaths and sandbox installations, and exclusions for the same plugin ID are combined across the build. The Groovy ID/version overload needs the explicit empty channel argument before the closure. See <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#plugin-library-exclusions" id="-ekyvsc_201">Bundled Library Exclusions</a> for the full behavior.</p><p id="-ekyvsc_192">This differs from excluding a Maven dependency from the project's own sandbox runtime classpath. For that case, configure <code class="code" id="-ekyvsc_202">intellijPlatformSandboxRuntimeClasspath</code>:</p><div class="tabs" id="-ekyvsc_193" data-group="languages" data-anchors="[-ekyvsc_203,-ekyvsc_204]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_203" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+configurations.named(&quot;intellijPlatformSandboxRuntimeClasspath&quot;) {
+  exclude(group = &quot;com.example&quot;, module = &quot;library-provided-by-ide&quot;)
+}
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_204" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+configurations.named('intellijPlatformSandboxRuntimeClasspath') {
+  exclude group: 'com.example', module: 'library-provided-by-ide'
+}
+</div></div></div><p id="-ekyvsc_194">The test sandbox runtime configuration inherits these exclusions. See <a href="tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox" id="-ekyvsc_207" data-tooltip="Prepares a sandbox environment with the plugin and its dependencies installed."><code class="code" id="-ekyvsc_208">prepareSandbox</code></a> for sandbox runtime configuration details. Only exclude a library when the target IDE or another dependency supplies the required API; exclusions do not check binary compatibility.</p></section><section class="chapter"><h2 id="provide-a-subscription-key" data-toc="provide-a-subscription-key" data-label-id="gradle-plugin-2.19.0">Provide a subscription key to sandbox IDEs</h2><p id="-ekyvsc_210"><a href="tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-subscriptionKey" id="-ekyvsc_215"><code class="code" id="-ekyvsc_216">intellijPlatform.subscriptionKey</code></a> supplies a key file to sandbox preparation tasks:</p><div class="tabs" id="-ekyvsc_211" data-group="languages" data-anchors="[-ekyvsc_217,-ekyvsc_218]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_217" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+intellijPlatform {
+  subscriptionKey = layout.projectDirectory.file(&quot;local/subscription.key&quot;)
+}
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_218" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+intellijPlatform {
+  subscriptionKey = layout.projectDirectory.file('local/subscription.key')
+}
+</div></div></div><p id="-ekyvsc_212">Keep the key file out of version control. For CI, mount it as a secret file and supply its path through the <a href="tools-intellij-platform-gradle-plugin-gradle-properties.html#subscriptionKey" id="-ekyvsc_221"><code class="code" id="-ekyvsc_222">subscriptionKey</code> Gradle property</a>, rather than hard-coding it in the build script:</p><div class="code-block" data-lang="bash">
+./gradlew prepareTestSandbox \
+  -Porg.jetbrains.intellij.platform.subscriptionKey=/run/secrets/subscription.key
+</div><p id="-ekyvsc_214">The property provides the default when no extension or task override is set; omit the explicit file assignment above when using it. Sandbox preparation copies the key to <span class="filepath" id="-ekyvsc_223">idea.key</span> in the corresponding sandbox configuration directory. Treat prepared sandboxes as sensitive too, and do not upload the key with CI artifacts or include it in the plugin distribution.</p></section><section class="chapter"><h2 id="build-and-run-native-variants" data-toc="build-and-run-native-variants" data-label-id="gradle-plugin-2.19.0">Build and run native variants</h2><p id="-ekyvsc_225"><a href="tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-nativeVariants" id="-ekyvsc_232"><code class="code" id="-ekyvsc_236">nativeVariants</code></a> can overlay OS- and architecture-specific files onto a shared plugin. This feature requires IntelliJ Platform <code class="code" id="-ekyvsc_233">2026.1</code> or later and <code class="code" id="-ekyvsc_234">since-build</code> of at least <code class="code" id="-ekyvsc_235">261</code>. Keep common files in the normal plugin layout and configure each target's additional files separately:</p><div class="tabs" id="-ekyvsc_226" data-group="languages" data-anchors="[-ekyvsc_237,-ekyvsc_238]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_237" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+intellijPlatform {
+  pluginConfiguration.ideaVersion.sinceBuild = &quot;261&quot;
+  nativeVariants {
+    enabled = true
+    linux.x86_64.from(file(&quot;native/linux-x86_64&quot;))
+    linux.arm64.from(file(&quot;native/linux-arm64&quot;))
+    mac.x86_64.from(file(&quot;native/mac-x86_64&quot;))
+    mac.arm64.from(file(&quot;native/mac-arm64&quot;))
+    windows.x86_64.from(file(&quot;native/windows-x86_64&quot;))
+    windows.arm64.from(file(&quot;native/windows-arm64&quot;))
+  }
+}
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_238" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+intellijPlatform {
+  pluginConfiguration.ideaVersion.sinceBuild = '261'
+  nativeVariants {
+    enabled = true
+    linux.x86_64.from(file('native/linux-x86_64'))
+    linux.arm64.from(file('native/linux-arm64'))
+    mac.x86_64.from(file('native/mac-x86_64'))
+    mac.arm64.from(file('native/mac-arm64'))
+    windows.x86_64.from(file('native/windows-x86_64'))
+    windows.arm64.from(file('native/windows-arm64'))
+  }
+}
+</div></div></div><p id="-ekyvsc_227">Paths inside each source directory are relative to the plugin root. For example, <span class="filepath" id="-ekyvsc_241">native/linux-arm64/bin/helper</span> becomes <span class="filepath" id="-ekyvsc_242">bin/helper</span> in that variant. Supply the binaries for every target being distributed; the plugin packages them but does not cross-compile native code.</p><p id="-ekyvsc_228">For local development, <code class="code" id="-ekyvsc_243">runIde</code> and custom <code class="code" id="-ekyvsc_244">intellijPlatformTesting.runIde</code> entries select the current host's overlay automatically. The shared base sandbox and <code class="code" id="-ekyvsc_245">buildPlugin</code> archive remain platform-independent. Custom test entries do not select a native overlay automatically.</p><p id="-ekyvsc_229">Build the six platform archives explicitly with:</p><div class="code-block" data-lang="bash">
+./gradlew buildPluginVariants
+</div><p id="-ekyvsc_231">The <a href="tools-intellij-platform-gradle-plugin-tasks.html#buildPluginVariants" id="-ekyvsc_246" data-tooltip="Builds all OS- and architecture-specific plugin distributions."><code class="code" id="-ekyvsc_249">buildPluginVariants</code></a> task writes classified ZIP files to <span class="filepath" id="-ekyvsc_247">build/distributions/</span>. Each variant has a rewritten descriptor with an OS/architecture-specific version and dependencies. Inspect the matching archive when checking a release; the base <code class="code" id="-ekyvsc_248">buildPlugin</code> archive does not contain these overlays.</p></section><section class="chapter"><h2 id="try-the-latest-ide-installer" data-toc="try-the-latest-ide-installer" data-label-id="gradle-plugin-2.19.0">Try the latest IDE installer</h2><p id="-ekyvsc_251">The <code class="code" id="-ekyvsc_254">&quot;latest&quot;</code> selector resolves the newest available installer for the selected product:</p><div class="tabs" id="-ekyvsc_252" data-group="languages" data-anchors="[-ekyvsc_255,-ekyvsc_256]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_255" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+dependencies {
+  intellijPlatform {
+    intellijIdea(&quot;latest&quot;) {
+      useInstaller = true
+    }
+  }
+}
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_256" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+dependencies {
+  intellijPlatform {
+    intellijIdea('latest') {
+      useInstaller = true
+    }
+  }
+}
+</div></div></div><p id="-ekyvsc_253">This is useful for a separate forward-compatibility check, not a reproducible baseline. Selection spans release channels, so the newest build can be an EAP. Maven distributions do not support <code class="code" id="-ekyvsc_259">&quot;latest&quot;</code>. Pin a concrete version for the normal development target, and see <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#target-versions-latest" id="-ekyvsc_260">Target Versions</a> for offline behavior.</p></section><section class="chapter"><h2 id="generate-a-lexer-and-parser-with-grammar-kit" data-toc="generate-a-lexer-and-parser-with-grammar-kit" data-label-id="gradle-plugin-2.12.0">Generate a lexer and parser with Grammar-Kit</h2><p id="-ekyvsc_262">The <a href="tools-intellij-platform-gradle-plugin-plugins.html#grammarkit" id="-ekyvsc_272" data-tooltip="Adds GrammarKit and JFlex tasks for generating parsers and lexers.">GrammarKit</a> sub-plugin adds the <a href="tools-intellij-platform-gradle-plugin-tasks.html#generateLexer" id="-ekyvsc_273" data-tooltip="Generates a lexer with JFlex for IntelliJ Platform GrammarKit projects."><code class="code" id="-ekyvsc_278">generateLexer</code></a> and <a href="tools-intellij-platform-gradle-plugin-tasks.html#generateParser" id="-ekyvsc_274" data-tooltip="Generates a parser with GrammarKit for IntelliJ Platform projects."><code class="code" id="-ekyvsc_279">generateParser</code></a> tasks for generating a <a href="custom-language-support.html" id="-ekyvsc_275" data-tooltip="Supporting custom languages overview.">custom language</a> lexer and parser from <a href="https://github.com/JetBrains/Grammar-Kit" id="-ekyvsc_276" data-external="true" rel="noopener noreferrer" target="_blank">Grammar-Kit</a> sources. It is not applied by the main plugin, so apply it explicitly next to <code class="code" id="-ekyvsc_277">org.jetbrains.intellij.platform</code>:</p><div class="tabs" id="-ekyvsc_263" data-group="languages" data-anchors="[-ekyvsc_280,-ekyvsc_281]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_280" data-sync-tabs="kotlin" data-title="Kotlin"><p id="-ekyvsc_282"><span class="filepath" id="-ekyvsc_284">build.gradle.kts</span></p><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 plugins {
   id(&quot;org.jetbrains.intellij.platform&quot;) version &quot;2.20.1&quot;
   id(&quot;org.jetbrains.intellij.platform.grammarkit&quot;) version &quot;2.20.1&quot;
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_132" data-sync-tabs="groovy" data-title="Groovy"><p id="z7ifbc_136"><span class="filepath" id="z7ifbc_138">build.gradle</span></p><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_281" data-sync-tabs="groovy" data-title="Groovy"><p id="-ekyvsc_285"><span class="filepath" id="-ekyvsc_287">build.gradle</span></p><div class="code-block" data-lang="groovy" data-title="Groovy">
 plugins {
   id 'org.jetbrains.intellij.platform' version '2.20.1'
   id 'org.jetbrains.intellij.platform.grammarkit' version '2.20.1'
 }
-</div></div></div><p id="z7ifbc_115">Point the tasks at the grammar sources and add their output to the <code class="code" id="z7ifbc_139">main</code> source set so compilation triggers generation:</p><div class="tabs" id="z7ifbc_116" data-group="languages" data-anchors="[z7ifbc_140,z7ifbc_141]"><div class="tabs__content" data-gtm="tab" id="z7ifbc_140" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
+</div></div></div><p id="-ekyvsc_264">Point the tasks at the grammar sources and add their output to the <code class="code" id="-ekyvsc_288">main</code> source set so compilation triggers generation:</p><div class="tabs" id="-ekyvsc_265" data-group="languages" data-anchors="[-ekyvsc_289,-ekyvsc_290]"><div class="tabs__content" data-gtm="tab" id="-ekyvsc_289" data-sync-tabs="kotlin" data-title="Kotlin"><div class="code-block" data-lang="kotlin" data-title="Kotlin">
 tasks {
   generateLexer {
     sourceFile = file(&quot;src/main/grammar/Simple.flex&quot;)
@@ -286,7 +376,7 @@ sourceSets {
     }
   }
 }
-</div></div><div class="tabs__content" data-gtm="tab" id="z7ifbc_141" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
+</div></div><div class="tabs__content" data-gtm="tab" id="-ekyvsc_290" data-sync-tabs="groovy" data-title="Groovy"><div class="code-block" data-lang="groovy" data-title="Groovy">
 import org.jetbrains.intellij.platform.gradle.tasks.GenerateLexerTask
 import org.jetbrains.intellij.platform.gradle.tasks.GenerateParserTask
 
@@ -306,14 +396,14 @@ sourceSets {
     }
   }
 }
-</div></div></div><p id="z7ifbc_117">By default each task writes to its own directory below <span class="filepath" id="z7ifbc_144">[buildDirectory]/generated/sources/</span>, owns that directory, and declares it as a task output. Passing the task to <code class="code" id="z7ifbc_145">srcDir()</code> registers the generated sources and makes the compilation task depend on generation, so no explicit <code class="code" id="z7ifbc_146">dependsOn</code> is needed.</p><p id="z7ifbc_118">The Grammar-Kit and JFlex versions are provided automatically. Override them with the <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#grammar-and-parser-generation" id="z7ifbc_147"><code class="code" id="z7ifbc_149">grammarKit()</code></a> and <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#grammar-and-parser-generation" id="z7ifbc_148"><code class="code" id="z7ifbc_150">jflex()</code></a> dependency helpers:</p><div class="code-block" data-lang="kotlin">
+</div></div></div><p id="-ekyvsc_266">By default each task writes to its own directory below <span class="filepath" id="-ekyvsc_293">[buildDirectory]/generated/sources/</span>, owns that directory, and declares it as a task output. Passing the task to <code class="code" id="-ekyvsc_294">srcDir()</code> registers the generated sources and makes the compilation task depend on generation, so no explicit <code class="code" id="-ekyvsc_295">dependsOn</code> is needed.</p><p id="-ekyvsc_267">The Grammar-Kit and JFlex versions are provided automatically. Override them with the <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#grammar-and-parser-generation" id="-ekyvsc_296"><code class="code" id="-ekyvsc_298">grammarKit()</code></a> and <a href="tools-intellij-platform-gradle-plugin-dependencies-extension.html#grammar-and-parser-generation" id="-ekyvsc_297"><code class="code" id="-ekyvsc_299">jflex()</code></a> dependency helpers:</p><div class="code-block" data-lang="kotlin">
 dependencies {
   intellijPlatform {
     grammarKit(&quot;2023.3.4&quot;)
     jflex(&quot;1.10.17&quot;)
   }
 }
-</div><p id="z7ifbc_120">To generate into a directory shared with handwritten code (for example <span class="filepath" id="z7ifbc_151">src/main/gen</span>), set <a href="tools-intellij-platform-gradle-plugin-tasks.html#generateParser-targetRootOutputDir" id="z7ifbc_152"><code class="code" id="z7ifbc_153">targetRootOutputDir</code></a> together with the explicit output paths so that only the generated files are purged:</p><div class="code-block" data-lang="kotlin">
+</div><p id="-ekyvsc_269">To generate into a directory shared with handwritten code (for example <span class="filepath" id="-ekyvsc_300">src/main/gen</span>), set <a href="tools-intellij-platform-gradle-plugin-tasks.html#generateParser-targetRootOutputDir" id="-ekyvsc_301"><code class="code" id="-ekyvsc_302">targetRootOutputDir</code></a> together with the explicit output paths so that only the generated files are purged:</p><div class="code-block" data-lang="kotlin">
 tasks {
   generateParser {
     sourceFile = file(&quot;src/main/grammar/Simple.bnf&quot;)
@@ -323,4 +413,4 @@ tasks {
     purgeOldFiles = true
   }
 }
-</div><aside class="prompt" data-type="note" data-title="" id="z7ifbc_122"><p id="z7ifbc_154">For projects built with the IntelliJ Platform Gradle Plugin, this replaces the standalone <a href="tools-gradle-grammar-kit-plugin.html" id="z7ifbc_155" data-tooltip="Gradle Grammar-Kit Plugin automates generating custom language lexers and parsers when using Grammar-Kit.">Gradle Grammar-Kit Plugin</a> (<code class="code" id="z7ifbc_156">org.jetbrains.grammarkit</code>). Do not apply both plugins in the same project.</p></aside></section><div class="last-modified">25 November 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="tools-intellij-platform-gradle-plugin-migration.html" class="navigation-links__prev">Migrating from Gradle IntelliJ Plugin (1.x)</a><a href="tools-intellij-platform-gradle-plugin-faq.html" class="navigation-links__next">IntelliJ Platform Gradle Plugin &ndash; FAQ</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.27.0-b1156/app.js"></script></body></html>
+</div><aside class="prompt" data-type="note" data-title="" id="-ekyvsc_271"><p id="-ekyvsc_303">For projects built with the IntelliJ Platform Gradle Plugin, this replaces the standalone <a href="tools-gradle-grammar-kit-plugin.html" id="-ekyvsc_304" data-tooltip="Gradle Grammar-Kit Plugin automates generating custom language lexers and parsers when using Grammar-Kit.">Gradle Grammar-Kit Plugin</a> (<code class="code" id="-ekyvsc_305">org.jetbrains.grammarkit</code>). Do not apply both plugins in the same project.</p></aside></section><div class="last-modified">30 November 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="tools-intellij-platform-gradle-plugin-migration.html" class="navigation-links__prev">Migrating from Gradle IntelliJ Plugin (1.x)</a><a href="tools-intellij-platform-gradle-plugin-faq.html" class="navigation-links__next">IntelliJ Platform Gradle Plugin &ndash; FAQ</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.27.0-b1156/app.js"></script></body></html>

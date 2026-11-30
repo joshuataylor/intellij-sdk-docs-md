@@ -20,7 +20,7 @@ intellijPlatform {
   buildSearchableOptions = true
   instrumentCode = true
   projectName = project.name
-  sandboxContainer = "..."
+  sandboxContainer = layout.buildDirectory.dir("idea-sandbox")
   subscriptionKey = layout.projectDirectory.file("idea.key")
 
   pluginConfiguration {
@@ -45,7 +45,7 @@ intellijPlatform {
   buildSearchableOptions = true
   instrumentCode = true
   projectName = project.name
-  sandboxContainer = '...'
+  sandboxContainer = layout.buildDirectory.dir('idea-sandbox')
   subscriptionKey = layout.projectDirectory.file('idea.key')
 
   pluginConfiguration {
@@ -121,6 +121,9 @@ See also:
 Builds an index of UI components (searchable options) for the plugin.
 Controls the execution of the [buildSearchableOptions](tools-intellij-platform-gradle-plugin-tasks.html#buildSearchableOptions) task.
 
+The task is skipped automatically when descriptor analysis finds no `Configurable` extension points.
+The [forceBuildSearchableOptions](tools-intellij-platform-gradle-plugin-gradle-properties.html#forceBuildSearchableOptions) Gradle property overrides both this optimization and an explicit `buildSearchableOptions = false` setting.
+
 Type
 : `Property<Boolean>`
 
@@ -163,11 +166,16 @@ Default value
 
 The path to the sandbox container where tests and IDE instances read and write data.
 
+The default moved from `build/idea-sandbox/` to `.intellijPlatform/sandbox/`, outside the build directory.
+The default sandboxes survive `clean`; use [cleanSandbox](tools-intellij-platform-gradle-plugin-tasks.html#cleanSandbox) to remove them.
+
+Sandbox paths beneath this container also include the project name.
+
 Type
 : `DirectoryProperty`
 
 Default value
-: `[rootProject]/.intellijPlatform/sandbox`
+: `[intellijPlatform.caching.path](#intellijPlatform-caching-path)/sandbox`
 
 See also:
 
@@ -182,6 +190,7 @@ See also:
 Specifies the IntelliJ IDEA subscription key file used by sandbox-producing tasks.
 The key file is copied to `config/idea.key`, and `com.intellij.modules.ultimate` is removed from `config/disabled_plugins.txt` in each prepared sandbox.
 An individual [PrepareSandboxTask](tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox-subscriptionKey) can override this project-level value.
+Relative paths supplied through the Gradle property are resolved against the current project directory.
 
 Type
 : `RegularFileProperty`
@@ -201,6 +210,8 @@ Allows for checking how a plugin works in remote development mode, when one mach
 
 This property allows running the IDE with backend and frontend parts running in separate processes.
 Use [pluginInstallationTarget](#intellijPlatform-pluginInstallationTarget) to specify whether the developed plugin is installed in the frontend, backend, or both parts.
+
+The dedicated [runIdeBackend](tools-intellij-platform-gradle-plugin-tasks.html#runIdeBackend) and [runIdeFrontend](tools-intellij-platform-gradle-plugin-tasks.html#runIdeFrontend) tasks can launch the two processes separately.
 
 Type
 : `Property<Boolean>`
@@ -222,6 +233,7 @@ Warning:
 
 Specifies in which part of the product the developed plugin should be installed.
 The default is backend-only, but [split plugins](split-mode-and-remote-development.html) often use `BOTH`.
+Module projects can also configure this property to control which side receives their plugin dependencies.
 
 Type
 : [Property&lt;PluginInstallationTarget&gt;](tools-intellij-platform-gradle-plugin-types.html#SplitModeAware-PluginInstallationTarget)
@@ -232,6 +244,19 @@ Default value
 See also:
 
 * [Task Awares: SplitModeAware](tools-intellij-platform-gradle-plugin-task-awares.html#SplitModeAware)
+
+### 
+
+`splitModeTarget`
+
+Deprecated in favor of [pluginInstallationTarget (formerly splitModeTarget)](#intellijPlatform-pluginInstallationTarget) and retained as a compatibility alias.
+Use `pluginInstallationTarget` for new configurations.
+
+Type
+: `Property<SplitModeTarget>`
+
+Default value
+: `SplitModeTarget.BACKEND` (effective default)
 
 ## Native Variants
 
@@ -515,7 +540,8 @@ See also:
 * [Tasks: patchPluginXml.changeNotes](tools-intellij-platform-gradle-plugin-tasks.html#patchPluginXml-changeNotes)
 
 If the Gradle Changelog Plugin (`org.jetbrains.changelog`) is applied, this value defaults to the rendered changelog entry for the current plugin version, or to the unreleased entry when no matching version exists.
-The IntelliJ Platform Gradle Plugin also configures the Changelog Plugin defaults for empty groups, repository URL from `pluginRepositoryUrl`, and an empty version prefix.
+The entry is rendered as HTML without a header or empty sections.
+The IntelliJ Platform Gradle Plugin also configures the Changelog Plugin defaults for empty groups and the repository URL from `pluginRepositoryUrl`.
 
 ## Product Descriptor
 
@@ -631,7 +657,7 @@ Type
 : `Property<Boolean>`
 
 Default value
-: `false`
+: Unset
 
 See also:
 
@@ -651,11 +677,11 @@ Type
 : `Property<Boolean>`
 
 Default value
-: `false`
+: Unset
 
 See also:
 
-* [Tasks: patchPluginXml.productDescriptorOptional](tools-intellij-platform-gradle-plugin-tasks.html#patchPluginXml-productDescriptorOptional)
+* [Tasks: patchPluginXml.productDescriptorEap](tools-intellij-platform-gradle-plugin-tasks.html#patchPluginXml-productDescriptorEap)
 
 * [Plugin Configuration File: product-descriptor](plugin-configuration-file.html#idea-plugin__product-descriptor)
 
@@ -713,7 +739,7 @@ The provided value is used for the `<idea-version since-build=""/>` element attr
 
 When [nativeVariants](#intellijPlatform-nativeVariants) are enabled, the effective value must resolve to `261` (IntelliJ Platform 2026.1) or later.
 
-The default value is set to the `MAJOR` build number based on the currently selected IntelliJ Platform, like `233`.
+The default is the `MAJOR` build number of the currently selected IntelliJ Platform, like `233`, rather than `MAJOR.MINOR`.
 
 Type
 : `Property<String>`
@@ -735,7 +761,8 @@ including potential future builds that may cause compatibility issues.
 
 The provided value is used for the `<idea-version until-build=""/>` element attribute.
 
-The default value is set to the `MAJOR.*` version based on the currently selected IntelliJ Platform, such as `233.*`.
+The extension no longer assigns a default value (previously `MAJOR.*`).
+To configure an upper compatibility bound, set a value such as `233.*` explicitly.
 
 The `until-build` attribute can be unset by providing `provider { null }` as a value:
 
@@ -767,7 +794,7 @@ Type
 : `Property<String>`
 
 Default value
-: `MAJOR.*`
+: Unset
 
 See also:
 
@@ -879,14 +906,11 @@ intellijPlatform {
   // ...
 
   caching {
-    // Root cache used by the plugin for project-specific files
-    // path = layout.projectDirectory.dir(".intellijPlatform") // custom example
-
     ides {
       enabled.set(true)
       // path = layout.buildDirectory.dir("ides-cache")
       // Customize directory name for a resolved IDE
-      name.set { requested -> "${'$'}{requested.type.code}-${'$'}{requested.version}" }
+      name.set { requested -> "${requested.type}-${requested.version}-${requested.productMode}" }
     }
   }
 }
@@ -899,14 +923,13 @@ intellijPlatform {
   // ...
 
   caching {
-    // Root cache used by the plugin for project-specific files
-    // path = layout.projectDirectory.dir('.intellijPlatform') // custom example
-
     ides {
       enabled = true
       // path = layout.buildDirectory.dir('ides-cache')
       // Customize directory name for a resolved IDE
-      name = { requested -> "${'$'}{requested.type.code}-${'$'}{requested.version}" }
+      name = { requested ->
+        "${requested.type}-${requested.version}-${requested.productMode}".toString()
+      } as kotlin.jvm.functions.Function1
     }
   }
 }
@@ -916,7 +939,7 @@ intellijPlatform {
 
 `path`
 
-Specifies the IntelliJ Platform project cache location.
+Provides read-only access to the IntelliJ Platform project cache location.
 
 The IntelliJ Platform cache is used for storing IntelliJ Platform Gradle Plugin-specific files, such as:
 
@@ -928,7 +951,11 @@ The IntelliJ Platform cache is used for storing IntelliJ Platform Gradle Plugin-
 
 * serialized IDE layout indices used for bundled plugin and module dependency resolution
 
-This path can be changed with the [org.jetbrains.intellij.platform.intellijPlatformCache](tools-intellij-platform-gradle-plugin-gradle-properties.html#intellijPlatformCache) Gradle property
+This path is read-only and finalized when the extension is registered.
+Configure it with the [org.jetbrains.intellij.platform.intellijPlatformCache](tools-intellij-platform-gradle-plugin-gradle-properties.html#intellijPlatformCache) Gradle property rather than assigning it in the extension.
+
+Access
+: Read-only
 
 Type
 : `DirectoryProperty`
@@ -948,7 +975,7 @@ Kotlin:
 intellijPlatform.caching.ides {
   enabled = false
   path = layout.projectDirectory.dir(".intellijPlatform/ides")
-  name = { requested -> "${'$'}{requested.type}-${'$'}{requested.version}" }
+  name = { requested -> "${requested.type}-${requested.version}-${requested.productMode}" }
 }
 ```
 
@@ -958,7 +985,9 @@ Groovy:
 intellijPlatform.caching.ides {
   enabled = false
   path = layout.projectDirectory.dir('.intellijPlatform/ides')
-  name = { requested -> "${'$'}{requested.type}-${'$'}{requested.version}" }
+  name = { requested ->
+    "${requested.type}-${requested.version}-${requested.productMode}".toString()
+  } as kotlin.jvm.functions.Function1
 }
 ```
 
@@ -967,12 +996,16 @@ intellijPlatform.caching.ides {
 `enabled`
 
 Indicates whether caching for IntelliJ Platform IDEs is enabled globally.
+Individual dependency declarations can override this value with `useCache`.
+
+The default comes from the [intellijPlatformIdesCacheEnabled](tools-intellij-platform-gradle-plugin-gradle-properties.html#intellijPlatformIdesCacheEnabled) Gradle property.
+Caching remains disabled by default.
 
 Type
 : `Property<Boolean>`
 
 Default value
-: `false`
+: [intellijPlatformIdesCacheEnabled](tools-intellij-platform-gradle-plugin-gradle-properties.html#intellijPlatformIdesCacheEnabled) Gradle property (`false` by default)
 
 ### 
 
@@ -984,7 +1017,7 @@ Type
 : `DirectoryProperty`
 
 Default value
-: `[rootProject]/.intellijPlatform/ides/`
+: `[intellijPlatform.caching.path](#intellijPlatform-caching-path)/ides/`
 
 See also:
 
@@ -995,12 +1028,14 @@ See also:
 `name`
 
 Function that returns a cache directory name for a given requested IntelliJ Platform artifact.
+The default appends the lowercase product mode for backend and frontend requests to keep their writable IDE homes separate.
+Custom naming functions should also distinguish product modes.
 
 Type
 : `Property<(RequestedIntelliJPlatform) -> String>`
 
 Default value
-: `$type-$version`
+: `$type-$version` for `MONOLITH`; `$type-$version-backend` or `$type-$version-frontend` otherwise
 
 See also:
 
@@ -1010,6 +1045,7 @@ See also:
 
 Configures the publishing process of the plugin.
 All values are passed to the [publishPlugin](tools-intellij-platform-gradle-plugin-tasks.html#publishPlugin) task.
+When the Gradle Changelog Plugin is applied, `publishPlugin` also depends on `patchChangelog`.
 
 Requires the [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform) plugin to be applied.
 
@@ -1022,8 +1058,8 @@ intellijPlatform {
   // ...
 
   publishing {
-    host = ""
-    token = "7hR4nD0mT0k3n_8f2eG"
+    host = "https://plugins.jetbrains.com"
+    token = providers.environmentVariable("PUBLISH_TOKEN")
     channels = listOf("default")
     ideServices = false
     hidden = false
@@ -1038,8 +1074,8 @@ intellijPlatform {
   // ...
 
   publishing {
-    host = ''
-    token = '7hR4nD0mT0k3n_8f2eG'
+    host = 'https://plugins.jetbrains.com'
+    token = providers.environmentVariable('PUBLISH_TOKEN')
     channels = ['default']
     ideServices = false
     hidden = false
@@ -1216,7 +1252,7 @@ KeyStore file path.
 Refers to `ks` CLI option.
 
 Type
-: `Property<String>`
+: `RegularFileProperty`
 
 See also:
 
@@ -1377,6 +1413,8 @@ Example:
 Kotlin:
 
 ```KOTLIN
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
+
 intellijPlatform {
   // ...
 
@@ -1384,11 +1422,12 @@ intellijPlatform {
     cliPath = file("/path/to/plugin-verifier-cli.jar")
     freeArgs = listOf("foo", "bar")
     failureLevel = VerifyPluginTask.FailureLevel.ALL
-    verificationReportsDirectory = "build/reports/pluginVerifier"
+    verificationReportsDirectory = layout.buildDirectory.dir("reports/pluginVerifier")
     verificationReportsFormats = VerifyPluginTask.VerificationReportsFormats.ALL
-    externalPrefixes = "com.example"
+    externalPrefixes = listOf("com.example")
     teamCityOutputFormat = false
     subsystemsToCheck = VerifyPluginTask.Subsystems.ALL
+    useBundledRuntime = true
     ignoredProblemsFile = file("/path/to/ignoredProblems.txt")
 
     ides {
@@ -1410,11 +1449,12 @@ intellijPlatform {
     cliPath = file('/path/to/plugin-verifier-cli.jar')
     freeArgs = ['foo', 'bar']
     failureLevel = VerifyPluginTask.FailureLevel.ALL
-    verificationReportsDirectory = 'build/reports/pluginVerifier'
+    verificationReportsDirectory = layout.buildDirectory.dir('reports/pluginVerifier')
     verificationReportsFormats = VerifyPluginTask.VerificationReportsFormats.ALL
-    externalPrefixes = 'com.example'
+    externalPrefixes = ['com.example']
     teamCityOutputFormat = false
     subsystemsToCheck = VerifyPluginTask.Subsystems.ALL
+    useBundledRuntime = true
     ignoredProblemsFile = file('/path/to/ignoredProblems.txt')
 
     ides {
@@ -1454,6 +1494,9 @@ See also:
 `failureLevel`
 
 Defines the verification level at which the task should fail if any reported issue matches.
+
+The defaults also include `INTERNAL_API_USAGES` and `OVERRIDE_ONLY_API_USAGES`, in addition to `COMPATIBILITY_PROBLEMS`.
+An upgrade can therefore fail verification for issues that did not fail the build with earlier defaults.
 
 Type
 : [ListProperty&lt;FailureLevel&gt;](tools-intellij-platform-gradle-plugin-types.html#FailureLevel)
@@ -1514,7 +1557,7 @@ See also:
 Which subsystems of the IDE should be checked.
 
 Type
-: `Subsystems`
+: `Property<Subsystems>`
 
 Default value
 : [Subsystems.ALL](tools-intellij-platform-gradle-plugin-types.html#Subsystems)
@@ -1542,6 +1585,29 @@ See also:
 
 ### 
 
+`useBundledRuntime`
+
+Controls whether the IntelliJ Plugin Verifier resolves plugin classes against the JetBrains Runtime bundled with each verified IDE.
+When enabled, no `-runtime-dir` option is passed to the verifier.
+The task's resolved runtime, normally associated with the build's IntelliJ Platform, is exposed through `JAVA_HOME` as a fallback for IDEs without a bundled runtime.
+
+When disabled, that runtime is passed with `-runtime-dir` and used for every verified IDE, restoring the behavior before `2.19.0`.
+
+This extension property supplies the convention for the plugin-provided [verifyPlugin](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin) task.
+An explicit assignment to the task's [useBundledRuntime](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin-useBundledRuntime) property takes precedence.
+
+Type
+: `Property<Boolean>`
+
+Default value
+: `true`
+
+See also:
+
+* [Tasks: verifyPlugin.useBundledRuntime](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin-useBundledRuntime)
+
+### 
+
 `verificationReportsDirectory`
 
 The path to the directory where verification reports will be saved.
@@ -1561,6 +1627,7 @@ See also:
 `verificationReportsFormats`
 
 The output formats of the verification reports.
+When `failureLevel` includes `FailureLevel.NOT_DYNAMIC`, a Markdown report is requested additionally because it records dynamic plugin eligibility.
 
 Type
 : `ListProperty<VerificationReportsFormats>`
@@ -1572,36 +1639,23 @@ See also:
 
 * [Tasks: verifyPlugin.verificationReportsFormats](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin-verificationReportsFormats)
 
-### 
-
-`useBundledRuntime`
-
-Determines whether the IntelliJ Plugin Verifier resolves plugin classes against the JetBrains Runtime (JBR) bundled with each verified IDE, instead of a single runtime shared across all verified IDEs.
-
-When enabled (default), the `-runtime-dir` option is not passed to the Plugin Verifier, so it resolves classes against the JBR bundled within each target IDE.
-The runtime associated with the IntelliJ Platform used to build the plugin is still exposed through the `JAVA_HOME` environment variable and used only as a fallback for IDEs that don't ship a bundled JBR.
-
-When disabled, the runtime associated with the IntelliJ Platform used to build the plugin is forced for all verified IDEs via the `-runtime-dir` option — the behavior from before this option was introduced.
-
-This property sets the convention for all [verifyPlugin](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin) tasks, while a task-level [verifyPlugin.useBundledRuntime](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin-useBundledRuntime) override remains available.
-
-Type
-: `Property<Boolean>`
-
-Default value
-: `true`
-
-See also:
-
-* [Tasks: verifyPlugin.useBundledRuntime](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin-useBundledRuntime)
-
 ## Verify Plugin IDEs
 
 The extension to define the IDEs to be used along with the IntelliJ Plugin Verifier CLI tool for the binary plugin verification.
 
 It provides a set of helpers which add relevant entries to the configuration, which later is used to resolve IntelliJ-based IDE binary releases.
+
 When no IDEs are configured explicitly, `recommended()` is applied by default.
 Disable this fallback with the [verifyPluginDefaultRecommendedIdes](tools-intellij-platform-gradle-plugin-gradle-properties.html#verifyPluginDefaultRecommendedIdes) Gradle property.
+Explicit calls to `create()`, `local()`, `current()`, `latest()`, `recommended()`, or `select()` replace this automatic fallback.
+An explicit `recommended()` call still works when the fallback is disabled.
+Keep the recommended defaults for normal compatibility checks.
+
+Warning: Verifier IDE catalog drift
+
+`recommended()`, `latest()`, and `select()` resolve against current product release catalogs.
+Their target IDE set can change as catalog entries are added or removed, even without changes to the build configuration or Gradle plugin version.
+Review the resolved IDE list when investigating changes in verification coverage or results.
 
 Example:
 
@@ -1670,18 +1724,55 @@ See also:
 
 * [Types: ProductRelease.Channel](tools-intellij-platform-gradle-plugin-types.html#ProductRelease-Channel)
 
-* [Types: ProductReleasesValueSource.FilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
+* [Types: ProductReleasesFilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
 
 | Function |Description |
 -------------------------
-| `create(...)` |Adds a dependency to a binary IDE release to be used for testing with the IntelliJ Plugin Verifier. |
-| `local(localPath)` |Adds the local IDE to be used for testing with the IntelliJ Plugin Verifier. |
+| `create(configure)` |Adds an IDE using a dependency configuration block. |
+| `create(type, version, configure)` |Adds an IDE by product type or code and version, with an optional dependency configuration block. The version can also be a `Provider<String>`; provider-based types require a provider-based version. |
+| `create(provider, configure)` |Adds IDEs from a `Provider<List<String>>` of `TYPE-VERSION` notations, optionally mapping each item in a configuration block. A `Provider<String>` requires a mapping block. |
+| `local(localPath)` |Adds a local IDE. Accepts a `String`, `File`, `Directory`, or a provider of one of these types. |
 | `current()` |Adds the currently targeted IntelliJ Platform to the verification IDE list. |
 | `latest(configure)` |Resolves the latest available IDE release for each selected type. |
 | `recommended()` |Retrieves matching IDEs using the default configuration based on the currently used IntelliJ Platform and applies them for IntelliJ Plugin Verifier. |
-| `select(configure)` |Retrieves matching IDEs using custom [ProductReleasesValueSource.FilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters) filter parameters. |
+| `select(configure)` |Retrieves matching IDEs using custom [ProductReleasesFilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters). |
 
-Provider-based IDE lists can use `orRecommended()` to fall back to the default recommended IDE list when the provider has no value.
+`latest()`, `recommended()`, and `select()` request installer distributions.
+The `create()` configuration blocks support the [dependency configuration parameters](tools-intellij-platform-gradle-plugin-dependencies-extension.html#dependency-configuration-parameters), including `useInstaller` and `useCache`.
+Groovy calls using provider lists must supply a mapping closure explicitly.
+
+The Kotlin DSL provides `orRecommended()` for `Provider<String>` and `Provider<List<String>>` values to fall back to the recommended IDE list when the provider has no value.
+A present but empty list does not trigger this fallback.
+In Groovy, call `orRecommended(provider)` for a list provider.
+
+Kotlin:
+
+```KOTLIN
+intellijPlatform.pluginVerification.ides {
+  create(
+    providers.gradleProperty("verificationIdes")
+      .map { it.split(',') }
+      .orRecommended()
+  )
+}
+```
+
+Groovy:
+
+```GROOVY
+import static org.jetbrains.intellij.platform.gradle.extensions.ExtensionsKt.parseIdeNotation
+
+intellijPlatform.pluginVerification.ides {
+  create(orRecommended(
+    providers.gradleProperty('verificationIdes')
+      .map { it.split(',').toList() }
+  )) { ide, notation ->
+    def target = parseIdeNotation(notation)
+    ide.type = target.first
+    ide.version = target.second
+  }
+}
+```
 
 Note: Something missing?
 

@@ -43,6 +43,8 @@ The current IntelliJ Platform Gradle Plugin (2.x) version is 2.20.1
 
 ## Setup
 
+The current 2.x release requires Gradle 9.0.0 or later and a target IDE based on IntelliJ Platform 2023.3 or later; see [Requirements](tools-intellij-platform-gradle-plugin.html#requirements).
+
 See [Configuration](tools-intellij-platform-gradle-plugin.html#configuration) for the necessary declaration of repositories.
 
 ## Target Platform and Dependencies

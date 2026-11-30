@@ -19,13 +19,19 @@ See [IntelliJ Platform Gradle Plugin – FAQ](tools-intellij-platform-gradle-plu
 
 ## Requirements
 
-IntelliJ Platform Gradle Plugin 2.x requires the following minimal versions:
+The current IntelliJ Platform Gradle Plugin 2.x release requires the following minimal versions:
 
 * IntelliJ Platform: 2023.3
 
 * Gradle: 9.0.0 See [the Gradle Installation guide](https://gradle.org/install/) on how to upgrade.
 
 * Java Runtime: 17 See Gradle JVM in `Settings | Build, Execution, Deployment | Build Tools | Gradle`.
+
+These are the requirements for running the Gradle plugin.
+The target IDE can require a newer Java runtime; the plugin configures the Java toolchain language version from the target IntelliJ Platform by default.
+See [JetBrains Runtime (JBR)](tools-intellij-platform-gradle-plugin-jetbrains-runtime.html) and [Platform Versions](build-number-ranges.html#platformVersions).
+
+When upgrading an older 2.x build, see [Upgrading Within 2.x](tools-intellij-platform-gradle-plugin-migration.html#upgrading-2-x).
 
 ## Setup
 
@@ -182,8 +188,12 @@ repositories {
   mavenCentral()
 
   intellijPlatform {
+    localPlatformArtifacts()
+    jetbrainsIdeInstallers()
+    jetbrainsRuntime()
     releases()
     marketplace()
+    intellijDependencies()
   }
 }
 ```
@@ -195,8 +205,12 @@ repositories {
   mavenCentral()
 
   intellijPlatform {
+    localPlatformArtifacts()
+    jetbrainsIdeInstallers()
+    jetbrainsRuntime()
     releases()
     marketplace()
+    intellijDependencies()
   }
 }
 ```
@@ -236,8 +250,6 @@ Groovy:
 `settings.gradle`
 
 ```GROOVY
-import org.jetbrains.intellij.platform.gradle.extensions.intellijPlatform
-
 plugins {
   id 'org.jetbrains.intellij.platform.settings' version '2.20.1'
 }
@@ -266,7 +278,7 @@ To switch off the default usage of JetBrains Cache Redirector, see the [useCache
 
 Dependencies and [repositories](#configuration.repositories) are handled using explicit entries within `dependencies {}` and `repositories {}` blocks in the Gradle build file.
 
-A minimum configuration for targeting IntelliJ IDEA 2024.3:
+A minimum configuration for targeting IntelliJ IDEA 2026.3:
 
 Kotlin:
 
@@ -281,7 +293,7 @@ repositories {
 
 dependencies {
   intellijPlatform {
-    intellijIdea("2024.3")
+    intellijIdea("2026.3")
   }
 }
 ```
@@ -299,7 +311,7 @@ repositories {
 
 dependencies {
   intellijPlatform {
-    intellijIdea('2024.3.6')
+    intellijIdea('2026.3')
   }
 }
 ```
@@ -310,21 +322,22 @@ See [Dependencies Extension](tools-intellij-platform-gradle-plugin-dependencies-
 Note:
 
 When declaring a dependency on IntelliJ Platform, the IDE installer is resolved by default.
-IDE installers are OS-specific and contain [JetBrains Runtime (JBR)](tools-intellij-platform-gradle-plugin-jetbrains-runtime.html) bundled, but have no EAP releases available.
+IDE installers are OS-specific and contain [JetBrains Runtime (JBR)](tools-intellij-platform-gradle-plugin-jetbrains-runtime.html) bundled.
+Available release channels depend on the product's published distributions.
 
-To resolve EAP releases instead, opt out from installer releases in the dependency helper configuration with `useInstaller = false`.
+For Maven-only snapshots or multi-OS archives, opt out from installer releases in the dependency helper configuration with `useInstaller = false`.
 
-Important: non-installer archives have no JetBrains Runtime (JBR) provided.
+Important: non-installer archives have no JetBrains Runtime (JBR) bundled; the plugin attempts to resolve a separate runtime from the IDE's metadata.
 
 Read more about [Target Versions](tools-intellij-platform-gradle-plugin-dependencies-extension.html#target-versions).
 
 #### Parametrize IntelliJ Platform Dependency
 
-As a fallback, `intellijPlatform` extension can be used to allow dynamic configuration of the target platform, for example, via `gradle.properties`:
+The dependency helpers accept Gradle providers, allowing the target platform to be configured through `gradle.properties`:
 
 ```PROPERTIES
-platformType = IC
-platformVersion = 2023.3
+platformType = IU
+platformVersion = 2026.3
 ```
 
 The above Gradle properties can be referenced in the Gradle build file with:
@@ -355,7 +368,7 @@ dependencies {
 }
 ```
 
-The `intellijPlatform` helper accepts also the [IntelliJPlatformType](tools-intellij-platform-gradle-plugin-types.html#IntelliJPlatformType) type:
+The `create()` helper also accepts the [IntelliJPlatformType](tools-intellij-platform-gradle-plugin-types.html#IntelliJPlatformType) type:
 
 Kotlin:
 
@@ -366,7 +379,7 @@ dependencies {
   intellijPlatform {
     val version = providers.gradleProperty("platformVersion")
 
-    create(IntelliJPlatformType.IntellijIdeaUltimate, version)
+    create(IntelliJPlatformType.IntellijIdea, version)
   }
 }
 ```
@@ -380,7 +393,7 @@ dependencies {
   intellijPlatform {
     def version = providers.gradleProperty('platformVersion')
 
-    create(IntelliJPlatformType.IntellijIdeaUltimate, version)
+    create(IntelliJPlatformType.IntellijIdea, version)
   }
 }
 ```
@@ -446,7 +459,7 @@ dependencies {
     intellijIdea("2026.3")
 
     bundledPlugin("com.intellij.java")
-    plugin("org.intellij.scala", "2024.1.4")
+    compatiblePlugin("org.intellij.scala")
   }
 }
 ```
@@ -465,7 +478,7 @@ dependencies {
     intellijIdea '2026.3'
 
     bundledPlugin 'com.intellij.java'
-    plugin 'org.intellij.scala', '2024.1.4'
+    compatiblePlugin 'org.intellij.scala'
   }
 }
 ```
@@ -499,7 +512,7 @@ plugins {
 }
 ```
 
-Any other included submodule must use the [Module](tools-intellij-platform-gradle-plugin-plugins.html#module) plugin instead:
+Submodules containing IntelliJ Platform-dependent plugin code should use the [Module](tools-intellij-platform-gradle-plugin-plugins.html#module) plugin instead:
 
 Kotlin:
 

@@ -6,13 +6,14 @@ See [IntelliJ Platform Gradle Plugin – FAQ](tools-intellij-platform-gradle-plu
 
 The IntelliJ Platform Gradle Plugin introduces a set of tasks to handle activities of the plugin development for IntelliJ-based IDEs, such as building, verifying, testing, and publishing the plugin archive.
 
-Tasks related to the IntelliJ Platform Gradle Plugin are selectively applied to the project based on specific conditions or criteria defined within the plugin's context.
-This means that the plugin intelligently determines which tasks are relevant and necessary based on the current state or configuration of the project.
-This contextual application of tasks ensures that the plugin operates efficiently, performing only those actions that are appropriate for the given project environment at any time.
+Task availability depends on the applied [plugin](tools-intellij-platform-gradle-plugin-plugins.html).
+Some registered tasks are skipped by configuration flags, while custom testing tasks must be registered explicitly.
 
-Tasks have dependencies on each other, they inherit from [Task Awares](tools-intellij-platform-gradle-plugin-task-awares.html) interfaces, respect configuration and build cache,
-and can be configured independently.
+Tasks can depend on each other, implement [Task Awares](tools-intellij-platform-gradle-plugin-task-awares.html), and be configured independently.
+Caching is task-specific: interactive IDE runs, tests, and reports are untracked, while archive tasks and other utilities may disable build caching.
 However, most cases will be covered by the [IntelliJ Platform Extension](tools-intellij-platform-gradle-plugin-extension.html).
+
+## Task groups
 
 The plugin organizes the tasks it registers into dedicated Gradle groups, visible in the Gradle tool window and in the `gradle tasks` output:
 
@@ -23,6 +24,7 @@ The plugin organizes the tasks it registers into dedicated Gradle groups, visibl
 * intellij platform info – informational tasks that print resolved data, such as [printBundledPlugins](#printBundledPlugins), [printBundledModules](#printBundledModules), and [printProductsReleases](#printProductsReleases).
 
 Intermediate and internal tasks, such as [prepareSandbox](#prepareSandbox) or [instrumentCode](#instrumentCode), are not assigned to any group and appear under Gradle's other tasks.
+Run `./gradlew tasks --all` to include them in the task listing.
 
 ## 
 
@@ -45,7 +47,7 @@ It takes the output of the [prepareSandbox](#prepareSandbox) task containing the
 The produced archive is stored in `[buildDirectory]/distributions/[archiveFile](#buildPlugin-archiveFile)`,
 where the name and location of [archiveFile](#buildPlugin-archiveFile) can be controlled with properties provided with the
 [Zip](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.bundling.Zip.html) base task.
-By default, the `archiveBaseName` is set to the plugin name specified in the `plugin.xml` file, after it gets patched with the [patchPluginXml](#patchPluginXml) task.
+By default, `archiveBaseName` is set from [intellijPlatform.projectName](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-projectName), not the display name in `plugin.xml`.
 
 Warning: Do Not Repackage Libraries
 
@@ -106,6 +108,7 @@ All six tasks are registered, even when no native files are configured for a tar
 `archiveFiles`
 
 The variant ZIP archives produced by the six target tasks.
+The collection declares all six output paths even when native variants are disabled; a path in the collection does not establish that the archive has been built.
 
 Type
 : `ConfigurableFileCollection`
@@ -129,7 +132,9 @@ This task runs a headless IDE instance to collect all the available options prov
 
 The task is skipped automatically when the main plugin descriptor and plugin module descriptors don't declare `Configurable` extension points.
 Use the [forceBuildSearchableOptions](tools-intellij-platform-gradle-plugin-gradle-properties.html#forceBuildSearchableOptions) Gradle property to force execution even when descriptor analysis would skip it.
-The task can also be controlled with the [intellijPlatform.buildSearchableOptions](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-buildSearchableOptions) flag.
+Without forcing, execution also requires [intellijPlatform.buildSearchableOptions](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-buildSearchableOptions) to be enabled.
+The force property takes precedence over both descriptor detection and that extension flag.
+The same condition controls [prepareJarSearchableOptions](#prepareJarSearchableOptions) and [jarSearchableOptions](#jarSearchableOptions).
 
 In the case of running the task for the plugin that has [intellijPlatform.pluginConfiguration.productDescriptor](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginConfiguration-productDescriptor) defined, a warning will be logged regarding potential issues with running headless IDE for paid plugins.
 It is possible to mute this warning with the [paidPluginSearchableOptionsWarning](tools-intellij-platform-gradle-plugin-gradle-properties.html#paidPluginSearchableOptionsWarning) Gradle property.
@@ -159,6 +164,16 @@ Type
 Default value
 : [paidPluginSearchableOptionsWarning](tools-intellij-platform-gradle-plugin-gradle-properties.html#paidPluginSearchableOptionsWarning) && `productDescriptor` is defined
 
+### 
+
+`pluginXmlService`
+
+Shared descriptor-parsing service supplied by the plugin.
+This is task infrastructure, not a user configuration option.
+
+Type
+: `Property<PluginXmlService>`
+
 ## 
 
 `cleanSandbox`
@@ -172,6 +187,7 @@ Sources: [CleanSandboxTask](https://github.com/JetBrains/intellij-platform-gradl
 </tldr>
 
 Cleans the sandbox directory created by [prepareSandbox](#prepareSandbox) for the current project.
+This removes all suffixed sandboxes under the selected product/version directory, but not the entire sandbox container or other product/version directories.
 
 ## 
 
@@ -180,9 +196,9 @@ Cleans the sandbox directory created by [prepareSandbox](#prepareSandbox) for th
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module)
 
-Depends on: [jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html), [instrumentedJar](#instrumentedJar)
+Depends on: The selected [jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html) or [instrumentedJar](#instrumentedJar), and composed plugin modules
 
-Extends: [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html)
+Extends: [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html), [ModuleAware](tools-intellij-platform-gradle-plugin-task-awares.html#ModuleAware)
 
 Sources: [ComposedJarTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/ComposedJarTask.kt)
 </tldr>
@@ -191,6 +207,8 @@ Composes a final JAR by combining the output of base `jar` or [instrumentedJar](
 depending on if code instrumentation is enabled with [intellijPlatform.instrumentCode](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-instrumentCode).
 
 The final JAR is also combined with plugin modules marked using the [pluginComposedModule](tools-intellij-platform-gradle-plugin-dependencies-extension.html#plugins) dependencies helper.
+For module projects, the archive base name combines the root project name and the dot-separated project path, and the archive version is empty.
+For distribution projects, the base name is `project.name` and the version comes from `intellijPlatform.pluginConfiguration.version`.
 
 ### 
 
@@ -200,6 +218,89 @@ Specifies the archive file representing the output file produced by the task.
 
 Type
 : `RegularFileProperty`
+
+## 
+
+`dumpBundledModules`
+
+<tldr>
+Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware)
+
+Sources: [DumpBundledModulesTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/DumpBundledModulesTask.kt)
+</tldr>
+
+Writes the selected IDE's bundled modules as sorted, distinct, tab-separated ID/name pairs, one per line.
+This ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+It uses the same cached IDE layout index as [printBundledModules](#printBundledModules).
+
+### 
+
+`outputFile`
+
+Type
+: `RegularFileProperty`
+
+Default value
+: `[buildDirectory]/tmp/dumpBundledModules/bundled-modules.txt`
+
+### 
+
+`ideLayoutIndexCacheDirectory`
+
+The `DirectoryProperty` for cached layout-index snapshots, conventionally shared with dependency resolution and the corresponding print task.
+
+## 
+
+`dumpBundledPlugins`
+
+<tldr>
+Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware)
+
+Sources: [DumpBundledPluginsTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/DumpBundledPluginsTask.kt)
+</tldr>
+
+Writes sorted, distinct, tab-separated plugin ID/name pairs, one per line, using the same index as [printBundledPlugins](#printBundledPlugins).
+Like `dumpBundledModules`, this utility is ungrouped, always runs, and only rewrites changed content.
+
+### 
+
+`outputFile`
+
+Type
+: `RegularFileProperty`
+
+Default value
+: `[buildDirectory]/tmp/dumpBundledPlugins/bundled-plugins.txt`
+
+### 
+
+`ideLayoutIndexCacheDirectory`
+
+The `DirectoryProperty` for cached layout-index snapshots shared with dependency resolution and the corresponding print task.
+
+## 
+
+`dumpProductsReleases`
+
+<tldr>
+Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [ProductReleasesServiceAware](tools-intellij-platform-gradle-plugin-task-awares.html#ProductReleasesServiceAware)
+
+Sources: [DumpProductsReleasesTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/DumpProductsReleasesTask.kt)
+</tldr>
+
+Writes sorted, distinct, tab-separated product code, version, and channel values, one release per line.
+It includes all product types and channels from the minimum supported platform build, rather than using the current plugin's compatibility bounds or selecting only the latest releases.
+This ungrouped, untracked utility only rewrites changed content.
+
+### 
+
+`outputFile`
+
+Type
+: `RegularFileProperty`
+
+Default value
+: `[buildDirectory]/tmp/dumpProductsReleases/product-releases.txt`
 
 ## 
 
@@ -215,7 +316,10 @@ Sources: [GenerateManifestTask](https://github.com/JetBrains/intellij-platform-g
 
 Generates the `MANIFEST.MF` file with all relevant information about the project configuration.
 
-To apply the produced manifest file, `JarCompanion.applyPluginManifest` method should be called on a task extending [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html).
+The manifest contains `Created-By`, `Version`, `Build-JVM`, `Build-OS`, `Build-Plugin`, `Build-Plugin-Version`,
+`Platform-Type`, `Platform-Version`, `Platform-Build`, `Kotlin-Available`, `Kotlin-Stdlib-Bundled`, and `Kotlin-Version` entries.
+
+To apply the produced manifest file to an additional [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html) task, call `JarCompanion.applyPluginManifest()`.
 
 This file is bundled into the output JAR files produced by [composedJar](#composedJar), [instrumentedJar](#instrumentedJar), and [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html) tasks.
 
@@ -228,6 +332,9 @@ The IntelliJ Platform Gradle Plugin version.
 Type
 : `Property<String>`
 
+Default value
+: [initializeIntelliJPlatformPlugin.pluginVersion](#initializeIntelliJPlatformPlugin-pluginVersion)
+
 ### 
 
 `gradleVersion`
@@ -236,6 +343,9 @@ The version of currently used Gradle.
 
 Type
 : `Property<String>`
+
+Default value
+: The current Gradle version
 
 ### 
 
@@ -246,6 +356,9 @@ The product code of the current IntelliJ Platform, for example, `IC` or `IU`.
 Type
 : `Property<String>`
 
+Default value
+: The selected IntelliJ Platform product code
+
 ### 
 
 `platformVersion`
@@ -254,6 +367,9 @@ The marketing version of the current IntelliJ Platform, for example, `2025.3`.
 
 Type
 : `Property<String>`
+
+Default value
+: The selected IntelliJ Platform product version
 
 ### 
 
@@ -264,6 +380,9 @@ The build number of the current IntelliJ Platform, for example, `253.12345.67`.
 Type
 : `Property<String>`
 
+Default value
+: The selected IntelliJ Platform build number
+
 ### 
 
 `version`
@@ -273,6 +392,9 @@ Plugin version.
 Type
 : `Property<String>`
 
+Default value
+: [intellijPlatform.pluginConfiguration.version](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginConfiguration-version)
+
 ### 
 
 `generatedManifest`
@@ -281,6 +403,9 @@ Location of the generated `MANIFEST.MF` file.
 
 Type
 : `RegularFileProperty`
+
+Default value
+: `[buildDirectory]/tmp/generateManifest/MANIFEST.MF`
 
 ## 
 
@@ -371,7 +496,7 @@ Type
 : `RegularFileProperty`
 
 Default value
-: The default JFlex `idea-flex.skeleton`
+: Not set; no `--skel` option is passed unless configured
 
 ### 
 
@@ -492,6 +617,8 @@ Sources: [GenerateSplitModeRunConfigurationsTask](https://github.com/JetBrains/i
 
 Generates shared IntelliJ IDEA run configurations for split-mode frontend and backend runs, plus a compound run configuration that starts both.
 The generated Gradle run configurations invoke [runIdeBackend](#runIdeBackend) and [runIdeFrontend](#runIdeFrontend) with `--purge-old-log-directories`.
+The compound configuration starts those two tasks, not the [runIdeSplitMode](#runIdeSplitMode) aggregate task.
+Execution rewrites the three configured output files.
 
 This utility task is intentionally ungrouped, so it can be invoked directly without adding another entry to the standard Gradle task listing.
 
@@ -550,15 +677,15 @@ Default value
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module), [Base](tools-intellij-platform-gradle-plugin-plugins.html#base), [GrammarKit](tools-intellij-platform-gradle-plugin-plugins.html#grammarkit)
 
-Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware), [ModuleAware](tools-intellij-platform-gradle-plugin-task-awares.html#ModuleAware)
+Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [ModuleAware](tools-intellij-platform-gradle-plugin-task-awares.html#ModuleAware)
 
 Sources: [InitializeIntelliJPlatformPluginTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/InitializeIntelliJPlatformPluginTask.kt)
 </tldr>
 
-Executes before every other task introduced by IntelliJ Platform Gradle Plugin to prepare it to run.
-It is responsible for:
-
-* checking if the project uses IntelliJ Platform Gradle Plugin in the latest available version
+Checks whether a newer IntelliJ Platform Gradle Plugin version is available.
+Task preconfiguration adds this dependency to aware tasks in non-module projects; it is not a dependency of every Gradle task or the metadata-only JSON reports.
+The check is skipped for module projects, in offline mode, when disabled, or when the lock file already records today's date.
+It warns about an available update but does not update the build configuration.
 
 The self-update check can be disabled via [selfUpdateCheck](tools-intellij-platform-gradle-plugin-gradle-properties.html#selfUpdateCheck) Gradle property.
 
@@ -596,11 +723,13 @@ Default value
 
 `selfUpdateLock`
 
-Represents a lock file used to limit the plugin version checks in time.
-If the file is missing and other conditions are met, the version check is performed.
+Records the date of the last successful version check, limiting checks to once per day.
 
 Type
 : `RegularFileProperty`
+
+Default value
+: `[intellijPlatform.caching.path]/self-update.lock`
 
 ### 
 
@@ -636,7 +765,7 @@ Type
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module)
 
-Depends on: [jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html)
+Depends on: The source set's `classes` task
 
 Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [JavaCompilerAware](tools-intellij-platform-gradle-plugin-task-awares.html#JavaCompilerAware)
 
@@ -645,11 +774,12 @@ Sources: [InstrumentCodeTask](https://github.com/JetBrains/intellij-platform-gra
 
 Executes the code instrumentation using the Ant tasks provided by the used IntelliJ Platform dependency.
 The code instrumentation scans the compiled Java and Kotlin classes for JetBrains Annotations usages to replace them with their relevant functionalities.
+It also compiles GUI Designer forms and writes instrumented copies without modifying the original class directories.
 
 The task is controlled with the [intellijPlatform.instrumentCode](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-instrumentCode) extension property, enabled by default.
 To properly run the instrumentation, a Java Compiler dependency must be available.
 This is applied by default by the plugin; the former `instrumentationTools()` helper was removed and calling it is no longer necessary.
-You can still add and configure the dependency manually via [javaCompiler()](tools-intellij-platform-gradle-plugin-dependencies-extension.html#code-instrumentation) if needed.
+The dependency can still be configured manually via [javaCompiler()](tools-intellij-platform-gradle-plugin-dependencies-extension.html#code-instrumentation) if needed.
 This dependency is resolved via the [intellijDependencies()](tools-intellij-platform-gradle-plugin-repositories-extension.html#additional-repositories) repository, which can be added separately or using the [defaultRepositories()](tools-intellij-platform-gradle-plugin-repositories-extension.html#default-repositories) helper.
 
 See also:
@@ -664,6 +794,9 @@ Specifies the compile classpath of the project's source set.
 
 Type
 : `ConfigurableFileCollection`
+
+Default value
+: The source set's `compileClasspath`
 
 ### 
 
@@ -698,6 +831,9 @@ Specifies the location of the source code.
 Type
 : `ConfigurableFileCollection`
 
+Default value
+: The source set's `allJava.srcDirs`
+
 ### 
 
 `instrumentationLogs`
@@ -708,7 +844,7 @@ Type
 : `Property<Boolean>`
 
 Default value:
-: `false`
+: `true` when Gradle's log level is `INFO`; otherwise `false`
 
 ### 
 
@@ -718,6 +854,19 @@ Specifies the output directory for instrumented classes.
 
 Type
 : `DirectoryProperty`
+
+Default value
+: `[buildDirectory]/instrumented/[taskName]`
+
+## 
+
+`instrumentTestCode`
+
+The [InstrumentCodeTask](#instrumentCode) instance for the `test` source set.
+It depends on `testClasses` and writes to `[buildDirectory]/instrumented/instrumentTestCode`.
+The ordinary [test](#test) and custom [testIde](#testIde) tasks use its output before the original test classes.
+Instrumentation is controlled by the same `intellijPlatform.instrumentCode` flag.
+Registration also creates corresponding `instrument<SourceSet>Code` tasks for the other source sets present at registration time.
 
 ## 
 
@@ -729,9 +878,341 @@ Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#plat
 Depends on: `jar`, [instrumentCode](#instrumentCode)
 
 Extends: [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html)
+
+Sources: [InstrumentedJarTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/InstrumentedJarTask.kt)
 </tldr>
 
 Creates a copy of the current module's `jar` task output with instrumented classes added.
+The archive classifier defaults to `instrumented`, and instrumented classes take precedence over base JAR entries.
+
+## JSON Reporting Tasks
+
+The following non-interactive tasks write project and SDK observations for people, CI, and command-line agents.
+
+Note:
+
+In `2.20.0`, collecting UI-test dependency declarations for configuration reports can trigger IDE resolution even in declaration-only modes.
+This specific declaration-resolution issue is fixed in `2.20.1`.
+
+They are also available in module projects.
+Parse the JSON file, not Gradle's console output.
+
+| Task |Default file under `[buildDirectory]/reports/intellij-platform` |Observation cost |
+-------------------------------------------------------------------------------------------
+| [intellijPlatformInfo](#intellijPlatformInfo) |`info.json` |Metadata; optional IDE/plugin resolution |
+| [intellijPlatformProjectGraph](#intellijPlatformProjectGraph) |`projectgraph.json` |Metadata |
+| [intellijPlatformDistribution](#intellijPlatformDistribution) |`distribution.json` |Metadata; optional existing-archive inspection |
+| [intellijPlatformDependencyGraph](#intellijPlatformDependencyGraph) |`dependencygraph.json` |Metadata; optional dependency resolution |
+| [intellijPlatformTestMatrix](#intellijPlatformTestMatrix) |`testmatrix.json` |Metadata |
+| [intellijPlatformCompatibilityMatrix](#intellijPlatformCompatibilityMatrix) |`compatibilitymatrix.json` |Metadata |
+| [intellijPlatformDoctor](#intellijPlatformDoctor) |`doctor.json` |Selected IDE and patched descriptor |
+| [intellijPlatformDiscover](#intellijPlatformDiscover) |`discover.json` |Selected IDE for catalogs; release listings for releases |
+| [intellijPlatformSdk](#intellijPlatformSdk) |`sdk.json` |Selected IDE and main compilation classpath |
+
+These tasks do not compile sources, prepare sandboxes, run tests or IDEs, sign, publish, or edit project sources.
+Doctor can run `patchPluginXml`, which writes under `build`.
+Resolution can download metadata or artifacts and write caches; Gradle's `--offline` is respected.
+Metadata-only modes deliberately leave lazy dependency and compiler settings unresolved rather than acquiring an IDE or JDK to fill missing fields.
+
+All reports use the version-1 envelope defined by [AgentReportTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/AgentReportTask.kt):
+
+```JSON
+{
+  "schemaVersion": 1,
+  "reportType": "info",
+  "gradlePluginVersion": "…",
+  "projectPath": ":plugin",
+  "status": "complete",
+  "data": {},
+  "issues": [],
+  "unavailable": []
+}
+```
+
+Reports are UTF-8 JSON with deterministic ordering, explicit nulls, and no timestamps.
+They are written atomically, always execute, are not restored from the build cache, and support the configuration cache.
+Consumers must ignore unknown additive fields within a schema version.
+
+`status` distinguishes `complete`, `partial`, and `failed` observations.
+Each `unavailable` entry identifies an observation, a state (`notRequested`, `notResolved`, or `unavailable`), and a reason.
+Intentionally unrequested resolution is not an operational failure.
+Findings in `issues` have stable IDs, severity, a message, suppression state, and optional settings, fixes, documentation, and diagnostic evidence.
+Configured targets and existing report directories are never evidence that verification succeeded.
+
+Handled operational failures can write a report before failing Gradle; always check the Gradle result as well as the JSON.
+A report is not guaranteed after invalid options, build-script or plugin-application failures, uncaught failures, or an unwritable destination.
+For automation, use an invocation-specific `--output=<path>` that does not already exist, and consume it only after confirming that the invocation wrote it.
+An existing file at a reused output path can be left over from an earlier invocation, even when the current build fails.
+See [Diagnose Gradle configuration](tools-intellij-platform-gradle-plugin-recipes.html#diagnose-gradle-configuration) for a diagnosis workflow.
+Reports exclude arbitrary environment variables, credentials, publishing tokens, and signing configuration, but paths can identify the local machine and should be reviewed before sharing.
+See [CLI Reports](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/CLI_REPORTS.md) for the full data contract.
+
+### Common Properties
+
+| Property |Type |Convention or purpose |
+-----------------------------------------
+| `outputFile` |`RegularFileProperty` |The report path in the table above; `--output=<path>` overrides it, relative to the current project |
+| `projectPath` |`Property<String>` |Current Gradle project path |
+| `pluginVersion` |`Property<String>` |Current IntelliJ Platform Gradle Plugin version |
+
+All nine tasks extend `AgentReportTask`.
+The Info, Project Graph, Distribution, Dependency Graph, Test Matrix, and Compatibility Matrix types also expose a `snapshot: Property<String>` containing plugin-supplied serialized configuration metadata.
+Snapshots and other infrastructure properties below are populated by the plugin and should not be edited as report inputs.
+
+Replace `<invocation-id>` with a unique value for each invocation:
+
+```BASH
+./gradlew :plugin:intellijPlatformInfo --output="build/reports/<invocation-id>/project context.json"
+```
+
+## 
+
+`intellijPlatformCompatibilityMatrix`
+
+<tldr>
+Sources: [IntelliJPlatformCompatibilityMatrixTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformCompatibilityMatrixTask.kt)
+</tldr>
+
+Reports raw descriptor bounds, configured development/test/verifier targets, mapping-based Java/Kotlin requirements, and native-variant restrictions.
+It does not resolve IDEs, run Plugin Verifier, consume verification results, or infer success from report directories.
+Raw bounds can differ from effective DSL and patch-task overrides.
+Targets remain `untested` and `verifiedSuccess` is empty.
+Only safely observable declarations are included; local, lazy, and recommended verifier selections can remain unresolved.
+
+Uses the [common report properties](#json-reports-properties), including the plugin-supplied `snapshot`.
+
+## 
+
+`intellijPlatformDependencyGraph`
+
+<tldr>
+Sources: [IntelliJPlatformDependencyGraphTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformDependencyGraphTask.kt)
+</tldr>
+
+Separates declared dependencies, constraints, exclusions, and configuration roles from resolved components and relationships.
+By default, it does not realize deferred declarations or resolve configurations.
+With `--resolve`, it queries Gradle's resolution result for resolvable configurations, including selected variants, selection reasons, and unresolved edges.
+This can fetch metadata; resolution callbacks may perform additional work, but the report does not download artifact files merely to describe the graph.
+
+| Property |Type |Default / command-line option |
+-------------------------------------------------
+| `resolve` |`Property<Boolean>` |`false`; `--resolve` |
+| `configurationName` |`Property<String>` |Empty selects all configurations; `--configuration=<exact-name>` |
+| `dependencyFilter` |`Property<String>` |Empty selects all dependencies; `--dependency=<case-sensitive-substring>` |
+
+Dependency filtering changes presentation, not resolution or conflict selection.
+Matching edges, their endpoints, and the graph root are retained, but not necessarily every ancestor path.
+Filtering cannot hide a resolution failure.
+An unknown configuration, an explicitly selected non-resolvable configuration with `--resolve`, or failed resolution writes a failed report before failing the task.
+
+```BASH
+./gradlew :plugin:intellijPlatformDependencyGraph --resolve --configuration=runtimeClasspath
+```
+
+## 
+
+`intellijPlatformDiscover`
+
+<tldr>
+Extends: `AgentReportTask`, [ProductReleasesServiceAware](tools-intellij-platform-gradle-plugin-task-awares.html#ProductReleasesServiceAware), [ProductReleasesFilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
+
+Sources: [IntelliJPlatformDiscoverTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformDiscoverTask.kt)
+</tldr>
+
+Returns all matching entries in deterministic order; consumers can slice the result locally.
+Plugin/module discovery resolves the selected IDE and exposes IDs, names, aliases, archive paths, original files, and dependency references.
+Duplicate IDs or aliases remain distinct entries.
+References are report-local, and catalog membership does not establish compatibility.
+
+| Property |Type |Default / command-line option |
+-------------------------------------------------
+| `kind` |`Property<String>` |`plugins`; `--kind=plugins`, `--kind=modules`, or `--kind=releases` |
+| `query` |`Property<String>` |Empty; `--query=<text>` performs a case-insensitive substring match |
+| `sinceBuild` |`Property<String>` |Unset; `--since-build=<build-or-version>` |
+| `untilBuild` |`Property<String>` |Unset; `--until-build=<build-or-version>` supports a trailing wildcard |
+
+Release discovery uses the release-filter `types` and `channels` properties, defaulting to all product codes and channels.
+The `type(String)` and `channel(String)` option methods accept comma-separated values through `--type=IU,PS` and `--channel=RELEASE,EAP`.
+They reject unsupported product codes or channels.
+Queries match catalog IDs/names/aliases or release notation, version, build, and channel.
+
+`--kind=releases` uses cached product listings and does not resolve an IDE.
+An offline cache miss or any other empty release result produces an empty, `partial` report without failing the task; an empty plugin/module match is a successful empty catalog.
+Requested discovery failures write a failed report before failing Gradle.
+
+Infrastructure properties are `platformFiles: ConfigurableFileCollection` (empty for release discovery) and `ideLayoutIndexCacheDirectory: DirectoryProperty` (shared layout-index cache).
+
+```BASH
+./gradlew :plugin:intellijPlatformDiscover --kind=releases --type=IU --channel=RELEASE --since-build=251 --until-build=251.*
+```
+
+## 
+
+`intellijPlatformDistribution`
+
+<tldr>
+Sources: [IntelliJPlatformDistributionTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformDistributionTask.kt)
+</tldr>
+
+Separates declared packaging configuration, descriptor relationships, planned paths, and native overlays from observed existing files.
+It does not resolve runtime dependencies, patch descriptors, compile, or build archives.
+An existing patched descriptor can be read, but its freshness is not established.
+Lazy providers, unresolved files, and arbitrary user copy specifications are not treated as an effective complete distribution plan.
+
+| Property |Type |Default / command-line option |
+-------------------------------------------------
+| `inspect` |`Property<Boolean>` |`false`; `--inspect` inspects the existing configured `buildPlugin` ZIP |
+| `archivePath` |`Property<String>` |Unset; `--archive=<existing-zip>` selects a project-relative or absolute path and implies inspection |
+
+Inspection does not add a dependency on `buildPlugin`.
+It inventories ZIP/JAR entries and descriptors without extracting them, and compares only observable planned paths, not bytes or archive freshness.
+Inspection is bounded by entry, descriptor, XML, and expanded nested-JAR size limits; it is not complete archive validation.
+Missing, malformed, unsafe, or oversized requested archives produce a failed report and task failure.
+A successful inspection can still leave the report `partial`.
+
+```BASH
+./gradlew :plugin:intellijPlatformDistribution --archive="build/distributions/plugin.zip" --offline
+```
+
+## 
+
+`intellijPlatformDoctor`
+
+<tldr>
+Extends: `AgentReportTask`, [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware), [KotlinMetadataAware](tools-intellij-platform-gradle-plugin-task-awares.html#KotlinMetadataAware), [PluginAware](tools-intellij-platform-gradle-plugin-task-awares.html#PluginAware)
+
+Sources: [IntelliJPlatformDoctorTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformDoctorTask.kt)
+</tldr>
+
+Resolves the selected IDE and reads the effective patched descriptor without compiling.
+It shares the configuration-rule evaluator with [verifyPluginProjectConfiguration](#verifyPluginProjectConfiguration), but explicitly leaves the runtime-vendor check `notRequested` to avoid acquiring a runtime.
+Module projects skip descriptor checks.
+
+Findings include stable IDs, affected settings, suggested fixes, observed/expected values, evidence, provenance, applicable IDE descriptions, and a qualified rerun command where available.
+Locations identify known files or effective settings, not invented source lines.
+Diagnostic category (`warning`, `incompatibility`, or `blockingConfigurationError`) is distinct from severity.
+
+| Property |Type |Convention / command-line option |
+----------------------------------------------------
+| `failOn` |`Property<String>` |`none`; `--fail-on=none`, `--fail-on=warning`, or `--fail-on=error` |
+| `mutedMessages` |`ListProperty<String>` |`verifyPluginProjectConfigurationMutedMessages` Gradle property |
+| `sourceCompatibility` |`Property<String>` |`compileJava.options.release`, falling back to `compileJava.sourceCompatibility` |
+| `targetCompatibility` |`Property<String>` |`compileJava.options.release`, falling back to `compileJava.targetCompatibility` |
+| `cacheIgnored` |`Property<Boolean>` |Whether the existing default root cache is mentioned in the existing root `.gitignore`; unset when inapplicable |
+
+Findings do not fail the task by default.
+The requested `failOn` threshold is applied to unsuppressed findings after writing the report.
+Muted findings remain in JSON with `suppressed: true`; categories do not change this policy.
+No fixes are applied automatically.
+
+## 
+
+`intellijPlatformInfo`
+
+<tldr>
+Sources: [IntelliJPlatformInfoTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformInfoTask.kt)
+</tldr>
+
+Reports project/plugin identity, module status, directly observable requested IDE identity, Java/Kotlin settings, allowlisted switches, dependency declarations, and project-qualified commands.
+Compiler settings distinguish declared constants from unresolved effective values, and raw selectors such as `latest` remain selectors rather than triggering release lookup.
+The `capabilities` entries describe task prerequisites and potential execution costs, including custom tests and native-variant builds; they do not prove execution.
+
+### 
+
+`resolve`
+
+Enables resolution of IDE and plugin artifacts, adding `resolvedIde` and `resolvedPlugins` to the report.
+This can download artifacts and respects `--offline`.
+Failed requested resolution writes a failed report and then fails the task.
+
+Type
+: `Property<Boolean>`
+
+Default value
+: `false`
+
+Command-line option
+: `--resolve`
+
+The plugin supplies `platformFiles` and `pluginFiles` as `ConfigurableFileCollection` infrastructure properties, empty unless resolution is requested.
+
+## 
+
+`intellijPlatformProjectGraph`
+
+<tldr>
+Sources: [IntelliJPlatformProjectGraphTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformProjectGraphTask.kt)
+</tldr>
+
+Reports projects, build files, applied plugin classes, source/resource roots, and project-dependency edges without resolving dependencies or compiling.
+Configuration names distinguish ordinary libraries, plugin modules, and composed modules.
+Project and source-set roles are inferred conventions, not authoritative declarations.
+Included builds are identified where observable, but their project models and external plugin origins are not traversed.
+
+Uses the [common report properties](#json-reports-properties), including the plugin-supplied `snapshot`.
+Use the qualified root task path to avoid Gradle's unqualified multi-project task selection:
+
+```BASH
+./gradlew :intellijPlatformProjectGraph --offline
+```
+
+## 
+
+`intellijPlatformSdk`
+
+<tldr>
+Extends: `AgentReportTask`, [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware)
+
+Sources: [IntelliJPlatformSdkTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformSdkTask.kt)
+</tldr>
+
+Resolves the selected IDE and effective main compilation classpath without compiling sources.
+The report includes the absolute SDK root and target identity, bundled plugin/module owners, SDK-relative archives, and classpath entries classified as `sdk`, `project`, or `external`.
+SDK classpath entries reference their owners using report-local refs.
+Sources are existing archives found at `src.zip`, `sources.zip`, and `lib/src`, not inferred from `downloadSources` and not downloaded by this task.
+
+### 
+
+`owner`
+
+Filters displayed owners by exact ID or alias, without filtering classpath entries or changing their full-catalog ownership refs.
+Refs can therefore refer to owners omitted from a filtered report; obtain an unfiltered report to dereference them all.
+An unknown owner produces an empty owner list.
+
+Type
+: `Property<String>`
+
+Command-line option
+: `--owner=<id-or-alias>`
+
+Infrastructure properties are `compileClasspath: ListProperty<String>` (observed file paths), `rootProjectDirectory: DirectoryProperty`, and `ideLayoutIndexCacheDirectory: DirectoryProperty` (shared layout-index cache).
+An unresolved compilation classpath writes a `partial` report before failing the task.
+Missing local source archives make the report `partial` without themselves failing it.
+
+## 
+
+`intellijPlatformTestMatrix`
+
+<tldr>
+Sources: [IntelliJPlatformTestMatrixTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/agent/IntelliJPlatformTestMatrixTask.kt)
+</tldr>
+
+Lists configured tasks, frameworks, conventional source-set associations, prerequisites, result locations, and qualified execution/filter commands where observable.
+Ordinary JVM, IDE, Starter UI, and performance workflows are distinguished along with their potential execution costs.
+It does not run tests, prepare sandboxes, resolve test classpaths or runtimes, or infer results from existing directories.
+Source-set associations and output paths can remain unavailable, and all execution statuses remain `untested`.
+
+Uses the [common report properties](#json-reports-properties), including the plugin-supplied `snapshot`.
+
+## 
+
+`jar`
+
+The standard Gradle [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html) task is configured with `archiveBaseName` from `intellijPlatform.projectName` and the classifier `base`.
+It depends on [generateManifest](#generateManifest), includes the generated manifest, and excludes `classpath.index` files.
+This base archive is an input to [instrumentedJar](#instrumentedJar) and [composedJar](#composedJar), not the final plugin distribution.
+
+Sources: [JarCompanion](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/companion/JarCompanion.kt)
 
 ## 
 
@@ -740,7 +1221,7 @@ Creates a copy of the current module's `jar` task output with instrumented class
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform)
 
-Depends on: [buildSearchableOptions](#buildSearchableOptions), [prepareSandbox](#prepareSandbox)
+Depends on: [prepareJarSearchableOptions](#prepareJarSearchableOptions)
 
 Extends: [Jar](https://docs.gradle.org/current/dsl/org.gradle.jvm.tasks.Jar.html)
 
@@ -748,6 +1229,8 @@ Sources: [JarSearchableOptionsTask](https://github.com/JetBrains/intellij-platfo
 </tldr>
 
 Creates a JAR file with searchable options to be distributed with the plugin.
+The archive classifier defaults to `searchableOptions`.
+The task and its outgoing artifact are enabled by the same condition as [buildSearchableOptions](#buildSearchableOptions).
 
 ### 
 
@@ -766,6 +1249,7 @@ Default value
 `noSearchableOptionsWarning`
 
 Specifies if a warning is emitted when no searchable options are found.
+The check recognizes both `*.searchableOptions.xml` and `*-searchableOptions.json` files in the JAR inputs.
 Can be disabled with [noSearchableOptionsWarning](tools-intellij-platform-gradle-plugin-gradle-properties.html#noSearchableOptionsWarning) Gradle property.
 
 Type
@@ -787,12 +1271,19 @@ Sources: [PatchPluginXmlTask](https://github.com/JetBrains/intellij-platform-gra
 </tldr>
 
 Patches `plugin.xml` file with values provided with the [intelliJPlatform.pluginConfiguration](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginConfiguration) extension.
+Only configured values replace descriptor content, except an absent `untilBuild`, which removes the `until-build` attribute.
+Missing elements are created when a configured value needs them.
+Replacing a different, non-empty element or attribute value emits a warning.
+Blank or `unspecified` project versions do not overwrite the descriptor's version.
+The patched descriptor is included by `processResources` under `META-INF`.
 
 ### 
 
 `inputFile`
 
-Specifies the input `plugin.xml` file, which by default is picked from the main resource location.
+Specifies the input `plugin.xml` file.
+The convention selects the first existing `META-INF/plugin.xml` in the main source set's resource directories, which can differ from the standard location below.
+If no input file is configured or found by the convention, the task is skipped.
 
 Type
 : `RegularFileProperty`
@@ -979,8 +1470,6 @@ However, if `until-build` is undefined, compatibility with all the IDEs since th
 
 The provided value will be assigned to the [&lt;idea-version until-build=&quot;...&quot;/&gt;](plugin-configuration-file.html#idea-plugin__idea-version) element attribute.
 
-The `until-build` attribute can be unset by setting `provider { null }` as a value.
-
 Type
 : `Property<String>`
 
@@ -1043,6 +1532,9 @@ Sources: [PrepareJarSearchableOptionsTask](https://github.com/JetBrains/intellij
 Collects the content produced with `buildSearchableOptions` for the `jarSearchableOptions`.
 The task filters searchable option files using the main plugin descriptor when it exists and any searchable option descriptors found in plugin module projects.
 This also supports composed multi-module builds where the root project doesn't define its own `plugin.xml`.
+XML files ending in `.searchableOptions.xml` are retained only when the corresponding JAR exists in `libContainer`, and are placed under `search`.
+JSON files ending in `-searchableOptions.json` are matched against plugin IDs and content-module names, and placed at the JAR root.
+The task uses the same enablement condition as [buildSearchableOptions](#buildSearchableOptions).
 
 ### 
 
@@ -1090,6 +1582,15 @@ The default value includes descriptors from the main source set and from module 
 Type
 : `ConfigurableFileCollection`
 
+### 
+
+`pluginXmlService`
+
+Shared descriptor-parsing service supplied by the plugin, not a user configuration option.
+
+Type
+: `Property<PluginXmlService>`
+
 ## 
 
 `preparePluginVariant_<os>_<arch>`
@@ -1112,6 +1613,7 @@ The value must resolve to `261` (IntelliJ Platform 2026.1) or later because the 
 
 Each task copies the shared [composedJar](#composedJar), appends `-<os>-<arch>` to the version in `META-INF/plugin.xml`, and adds the matching operating-system and architecture module dependencies.
 The resulting JAR is stored under `[buildDirectory]/intermediates/pluginVariants/[os]-[arch]`.
+The task clears its output directory before creating the variant; do not share that directory with other outputs.
 
 ### 
 
@@ -1182,7 +1684,7 @@ Default value
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module)
 
-Depends on: `jar`, [instrumentedJar](#instrumentedJar)
+Depends on: [composedJar](#composedJar)
 
 Extends: [Sync](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.Sync.html), [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware), [SplitModeAware](tools-intellij-platform-gradle-plugin-task-awares.html#SplitModeAware), [PluginInstallationTargetAware](tools-intellij-platform-gradle-plugin-task-awares.html#PluginInstallationTargetAware)
 
@@ -1190,11 +1692,13 @@ Sources: [PrepareSandboxTask](https://github.com/JetBrains/intellij-platform-gra
 </tldr>
 
 Prepares a sandbox environment with the plugin and its dependencies installed.
-The sandbox directory is required by tasks that run IDE and tests in isolation from other instances, like when multiple IntelliJ Platforms are used for testing with [runIde](#runIde), [prepareTest](#prepareTest), [testIdeUi](#testIdeUi), or [testIdePerformance](#testIdePerformance) tasks.
+The sandbox isolates IDE and test instances used by [runIde](#runIde), [prepareTest](#prepareTest), and [testIdePerformance](#testIdePerformance).
 The sandbox directory is created within the container configurable with [intellijPlatform.sandboxContainer](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-sandboxContainer).
 
 Tasks based on the [PrepareSandboxTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/PrepareSandboxTask.kt) are sandbox producers and can be associated with sandbox consumers.
-To define the consumer task, make it extend from [SandboxAware](tools-intellij-platform-gradle-plugin-task-awares.html#SandboxAware) and apply the `consumer.applySandboxFrom(producer)` function.
+To define a consumer task, implement [SandboxAware](tools-intellij-platform-gradle-plugin-task-awares.html#SandboxAware) and call `applySandboxFrom()` with the producer's `TaskProvider`.
+The producer copies runtime dependencies into `lib`, plugin modules into `lib/modules`, and external plugin dependencies into the sandbox plugins directory.
+It also disables IDE update checks and writes the disabled-plugin list.
 
 When native variants are enabled, native-aware sandbox producers use the variant matching the current operating system and architecture.
 For those sandboxes, the matching [preparePluginVariant_&lt;os&gt;_&lt;arch&gt;](#preparePluginVariant) output replaces the base plugin JAR, and files configured for that target in [intellijPlatform.nativeVariants](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-nativeVariants) are overlaid onto the sandbox plugin directory.
@@ -1207,8 +1711,8 @@ The plugin enables the current host variant for these sandbox producers:
 | Sandbox task |Consumer |
 --------------------------
 | `prepareSandbox_runIde` |[runIde](#runIde) |
-| `prepareSandbox_runIdeBackend` |[runIdeBackend](#runIdeBackend) and the split-mode aggregate task |
-| `prepareSandbox_runIdeFrontend` |[runIdeFrontend](#runIdeFrontend) and the split-mode aggregate task |
+| `prepareSandbox_runIdeBackend` |[runIdeBackend](#runIdeBackend) and [runIdeSplitMode](#runIdeSplitMode) |
+| `prepareSandbox_runIdeFrontend` |[runIdeFrontend](#runIdeFrontend) and [runIdeSplitMode](#runIdeSplitMode) |
 | [prepareTestSandbox](#prepareTestSandbox) |Ordinary Gradle [test](#test) |
 | [prepareTestIdePerformanceSandbox](#prepareTestIdePerformanceSandbox) |Standard [testIdePerformance](#testIdePerformance) |
 | `prepareSandbox_<customRunIdeTask>` |Entries registered with `intellijPlatformTesting.runIde` |
@@ -1219,7 +1723,8 @@ The plugin enables the current host variant for these sandbox producers:
 
 Represents the suffix used i.e., for test-related or custom tasks.
 
-The default suffix is composed of the task name (`prepare[X]Sandbox[_Y]`) to the `-[X][Y]` format.
+The suffix is derived from the task name: `prepareTestSandbox` produces `-test`, while `prepareSandbox_runIde` produces `_runIde`.
+It is appended to the `config`, `plugins`, `system`, and `log` directory names under the product/version sandbox directory.
 
 Type
 : `Property<String>`
@@ -1261,7 +1766,7 @@ Type
 : `DirectoryProperty`
 
 Default value
-: [defaultDestinationDirectory](#prepareSandbox-defaultDestinationDirectory)/[projectName](#prepareSandbox-pluginName)
+: [defaultDestinationDirectory](#prepareSandbox-defaultDestinationDirectory)/[pluginName](#prepareSandbox-pluginName)
 
 ### 
 
@@ -1302,7 +1807,7 @@ Default value
 
 `pluginsClasspath`
 
-Specifies a list of dependencies on external plugins resolved from the `intellijPlatformPluginsExtracted` configuration added with [Dependencies Extension](tools-intellij-platform-gradle-plugin-dependencies-extension.html#plugins)
+Specifies the external plugin dependency files supplied by the task's IntelliJ Platform plugin configuration.
 
 Type
 : `ConfigurableFileCollection`
@@ -1314,6 +1819,7 @@ Type
 Dependencies copied into the sandbox plugin's `lib` directory.
 Regular sandboxes use `intellijPlatformSandboxRuntimeClasspath`, while test sandboxes use `intellijPlatformTestSandboxRuntimeClasspath`.
 These dedicated configurations allow [sandbox-only dependency exclusions](tools-intellij-platform-gradle-plugin-dependencies-extension.html#sandbox-runtime-classpaths) without changing the project's compile or test classpaths.
+Plugin modules and composed modules are subtracted from this collection because they are packaged separately.
 
 Type
 : `ConfigurableFileCollection`
@@ -1332,7 +1838,8 @@ Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/De
 Sources: [PrepareTestTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/PrepareTestTask.kt)
 </tldr>
 
-Prepares an immutable [test](#test) task and provides all necessary dependencies and configurations for a proper testing configuration.
+Holds the runtime, classpath, and sandbox capabilities used to configure the ordinary [test](#test) task without changing its task type.
+The `test` task depends on this preparation task.
 
 ## 
 
@@ -1341,7 +1848,7 @@ Prepares an immutable [test](#test) task and provides all necessary dependencies
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module)
 
-Depends on: `jar`, [instrumentedJar](#instrumentedJar)
+Depends on: [composedJar](#composedJar)
 
 Extends: [Sync](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.Sync.html), [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware), [SplitModeAware](tools-intellij-platform-gradle-plugin-task-awares.html#SplitModeAware), [PluginInstallationTargetAware](tools-intellij-platform-gradle-plugin-task-awares.html#PluginInstallationTargetAware)
 
@@ -1355,9 +1862,9 @@ The [prepareSandbox](#prepareSandbox) task instance configured to work with the 
 `prepareTestIdePerformanceSandbox`
 
 <tldr>
-Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module)
+Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform)
 
-Depends on: `jar`, [instrumentedJar](#instrumentedJar)
+Depends on: [composedJar](#composedJar)
 
 Extends: [Sync](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.Sync.html), [IntelliJPlatformVersionAware](tools-intellij-platform-gradle-plugin-task-awares.html#IntelliJPlatformVersionAware), [SplitModeAware](tools-intellij-platform-gradle-plugin-task-awares.html#SplitModeAware), [PluginInstallationTargetAware](tools-intellij-platform-gradle-plugin-task-awares.html#PluginInstallationTargetAware)
 
@@ -1379,6 +1886,7 @@ Sources: [PrintBundledModulesTask](https://github.com/JetBrains/intellij-platfor
 </tldr>
 
 Prints the list of bundled modules available within the currently targeted IntelliJ Platform.
+The output starts with `Bundled modules for <name> <version> (<build>):`, followed by sorted, unique module IDs, one per line.
 The task uses the same cached IDE layout index as bundled module dependency resolution, so module IDs and aliases are resolved consistently.
 
 ### 
@@ -1386,6 +1894,7 @@ The task uses the same cached IDE layout index as bundled module dependency reso
 `ideLayoutIndexService`
 
 Shared service used to resolve the cached IDE layout index for the currently targeted IDE.
+This is an internal implementation property, not a supported task configuration API.
 
 Type
 : `Property<IdeLayoutIndexService>`
@@ -1419,6 +1928,7 @@ The task uses the same cached IDE layout index as bundled plugin dependency reso
 `ideLayoutIndexService`
 
 Shared service used to resolve the cached IDE layout index for the currently targeted IDE.
+This is an internal implementation property, not a supported task configuration API.
 
 Type
 : `Property<IdeLayoutIndexService>`
@@ -1439,7 +1949,7 @@ Type
 <tldr>
 Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module), [Base](tools-intellij-platform-gradle-plugin-plugins.html#base), [GrammarKit](tools-intellij-platform-gradle-plugin-plugins.html#grammarkit)
 
-Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [ProductReleasesValueSource.FilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
+Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [ProductReleasesServiceAware](tools-intellij-platform-gradle-plugin-task-awares.html#ProductReleasesServiceAware), [ProductReleasesFilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
 
 Sources: [PrintProductsReleasesTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/PrintProductsReleasesTask.kt)
 </tldr>
@@ -1449,7 +1959,9 @@ Prints the list of binary product releases that, by default, match the currently
 and [intellijPlatform.pluginConfiguration.ideaVersion.untilBuild](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginConfiguration-ideaVersion-untilBuild) properties.
 
 The filter used for retrieving the release list can be customized by using properties provided with
-[ProductReleasesValueSource.FilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters).
+[ProductReleasesFilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters).
+`types` defaults to the current product, `channels` to all release channels, and `sinceBuild`/`untilBuild` to the plugin's configured compatibility bounds.
+The result contains the latest releases selected from the matching listings, not every known release.
 
 ### 
 
@@ -1461,11 +1973,20 @@ Type
 : `ListProperty<String>`
 
 Default value
-: The output of `ProductReleasesValueSource` using default configuration
+: Dependency notations selected by `ProductReleasesService` using the task's filters
 
 See also:
 
-* [Types: ProductReleasesValueSource.FilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
+* [Types: ProductReleasesFilterParameters](tools-intellij-platform-gradle-plugin-types.html#ProductReleasesFilterParameters)
+
+## 
+
+`processResources`
+
+The standard Gradle `processResources` task includes the [patchPluginXml](#patchPluginXml) output under `META-INF`, retaining the patched descriptor when the original resource has the same path.
+The output provider supplies the patch-task dependency.
+
+Sources: [ProcessResourcesCompanion](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/companion/ProcessResourcesCompanion.kt)
 
 ## 
 
@@ -1483,6 +2004,9 @@ Sources: [PublishPluginTask](https://github.com/JetBrains/intellij-platform-grad
 
 Publishes one or more plugin archives to the remote plugins repository, such as [JetBrains Marketplace](https://plugins.jetbrains.com).
 When [intellijPlatform.nativeVariants.enabled](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-nativeVariants-enabled) is `true`, all six archives produced by [buildPluginVariants](#buildPluginVariants) are uploaded.
+Native-variant archives are not automatically signed by `publishPlugin`.
+Publishing is skipped with Gradle's `--offline` flag.
+Each archive is uploaded to every configured channel; the literal channel name `default` selects the repository's default channel.
 
 See also:
 
@@ -1497,8 +2021,10 @@ See also:
 `archiveFiles`
 
 Specifies the ZIP archive files to publish to the remote repository.
+Configure the plural `archiveFiles` collection, not a singular `archiveFile` property.
 With native variants enabled, the collection contains all [buildPluginVariants.archiveFiles](#buildPluginVariants-archiveFiles).
-Otherwise, it contains [signPlugin.signedArchiveFile](#signPlugin-signedArchiveFile) when the signing task produces an archive or [buildPlugin.archiveFile](#buildPlugin-archiveFile).
+Otherwise, the current selection uses `signPlugin.didWork`: `true` selects [signPlugin.signedArchiveFile](#signPlugin-signedArchiveFile), and `false` selects [buildPlugin.archiveFile](#buildPlugin-archiveFile).
+This includes signing tasks skipped as up-to-date; an existing signed archive alone does not select it.
 
 Type
 : `ConfigurableFileCollection`
@@ -1596,7 +2122,9 @@ This task runs against the IntelliJ Platform and plugins specified in project de
 To register a customized task, use [intellijPlatformTesting.runIde](tools-intellij-platform-gradle-plugin-testing-extension.html).
 
 When [splitMode](tools-intellij-platform-gradle-plugin-task-awares.html#SplitModeAware-splitMode) is enabled, the task starts the IDE in Split Mode.
-To run the backend and frontend as separate Gradle tasks, use [runIdeBackend](#runIdeBackend) and [runIdeFrontend](#runIdeFrontend), or generate IDE run configurations with [generateSplitModeRunConfigurations](#generateSplitModeRunConfigurations).
+Use [runIdeSplitMode](#runIdeSplitMode) to manage both processes in one Gradle invocation, or [runIdeBackend](#runIdeBackend) and [runIdeFrontend](#runIdeFrontend) to launch them separately.
+Shared IDE run configurations can be generated with [generateSplitModeRunConfigurations](#generateSplitModeRunConfigurations).
+Direct `args` are not supported when Split Mode is enabled; use `argumentProviders` instead.
 
 On launch, the task logs the path to the sandbox log file (`idea.log` in the sandbox log directory) at the lifecycle level, prefixed with `IDE logs:`.
 In Split Mode, the backend and frontend processes report their paths separately, prefixed with `IDE logs (backend):` and `IDE logs (frontend):`.
@@ -1621,12 +2149,21 @@ Values
 `splitModeServerPort`
 
 The backend server port used by split-mode backend and frontend tasks.
+Setting it to `0` chooses and logs a random free port in `5990..6989`, with an OS-assigned ephemeral port as a fallback.
+The resolved value remains stable for that execution.
 
 Type
 : `Property<Int>`
 
 Default value
 : `5990`
+
+### 
+
+`execOperations`
+
+Gradle's injected `ExecOperations` service used to launch managed processes.
+This is task infrastructure, not a user configuration option.
 
 ### 
 
@@ -1654,6 +2191,16 @@ Default value
 Command-line option
 : `--purge-old-log-directories`
 
+### 
+
+`splitModeFrontendBootstrapClasspath`
+
+Bootstrap files used for direct frontend launches.
+The plugin derives them from the distribution's `thinClient` launch metadata, falling back to `lib/platform-loader.jar`.
+
+Type
+: `ConfigurableFileCollection`
+
 ## 
 
 `runIdeBackend`
@@ -1670,6 +2217,11 @@ Sources: [RunIdeTask](https://github.com/JetBrains/intellij-platform-gradle-plug
 
 Runs the IDE backend process in Split Mode.
 The task writes the frontend join link to [splitModeFrontendJoinLinkFile](tools-intellij-platform-gradle-plugin-task-awares.html#SplitModeAware-splitModeFrontendJoinLinkFile), which is then consumed by [runIdeFrontend](#runIdeFrontend).
+It launches `serverMode -p <port>` and defaults to installing the plugin in the backend sandbox.
+The backend PID is recorded on a best-effort basis and removed when the process exits.
+A recorded live IDE process causes an immediate failure; an occupied port without that evidence only produces a warning.
+Backend restart requests using exit code `88` are relaunched with the original Gradle JVM configuration, up to ten restarts.
+The split-mode launchers use fixed development credentials and disable connection timeouts; they are not production remote-development server configurations.
 
 Passing arguments directly with `args` is not supported for split-mode backend tasks.
 Use `argumentProviders` instead.
@@ -1690,9 +2242,40 @@ Sources: [RunIdeTask](https://github.com/JetBrains/intellij-platform-gradle-plug
 
 Runs the JetBrains Client frontend process in Split Mode.
 The task waits for the join link written by [runIdeBackend](#runIdeBackend), or uses [splitModeFrontendJoinLink](#runIde-splitModeFrontendJoinLink) when it is configured explicitly.
+Without an explicit link, it waits up to 30 seconds for an available backend and then fails.
+It launches `thinClient` from the full IDE distribution and defaults to installing the plugin in the frontend sandbox.
+When JVM debugging is enabled and its default port is unchanged, the frontend uses port `5007` rather than the backend's `5005`.
+Compose Hot Reload is not enabled for this process.
 
 Passing arguments directly with `args` is not supported for split-mode frontend tasks.
 Use `argumentProviders` instead.
+
+## 
+
+`runIdeSplitMode`
+
+<tldr>
+Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform)
+
+Depends on: [prepareSandbox_runIdeBackend](#prepareSandbox-runIde), [prepareSandbox_runIdeFrontend](#prepareSandbox-runIde)
+
+Extends: [RunIdeTask](#runIde)
+
+Sources: [RunIdeSplitModeTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/RunIdeSplitModeTask.kt)
+</tldr>
+
+Starts the backend, waits up to 30 seconds for its join link, then starts the frontend using the separate frontend sandbox.
+It uses the [runIde](#runIde) properties and enables Split Mode by default.
+The backend launch is captured before frontend reconfiguration so backend restarts preserve its original settings.
+After the frontend finishes successfully, the task waits for the backend to exit.
+Exit code `193` is accepted as an expected shutdown only after the relevant process has launched.
+
+Frontend JVM debugging is disabled in this aggregate task; use [runIdeFrontend](#runIdeFrontend) for frontend debugging.
+Compose Hot Reload applies only to the backend.
+
+```BASH
+./gradlew runIdeSplitMode --purge-old-log-directories
+```
 
 ## 
 
@@ -1759,13 +2342,16 @@ Sources: [SignPluginTask](https://github.com/JetBrains/intellij-platform-gradle-
 </tldr>
 
 Signs the plugin distribution ZIP archive with the provided key using the [Marketplace ZIP Signer](https://github.com/JetBrains/marketplace-zip-signer) library.
-To sign the plugin before publishing to [JetBrains Marketplace](https://plugins.jetbrains.com) with the [signPlugin](#signPlugin) task,
-it is required to provide a certificate chain and a private key with its password using the
-[intellijPlatform.signing](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-signing) extension.
+Configure either a KeyStore or a PEM private key and certificate chain through [intellijPlatform.signing](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-signing).
+A KeyStore takes precedence and does not require separate PEM credentials.
+For PEM signing, the private-key password is optional and is needed only for an encrypted key.
+Inline private-key and certificate-chain values accept PEM text or Base64-encoded content and take precedence over their file properties.
 
 For the standard archive produced by [buildPlugin](#buildPlugin), as soon as [privateKey](#signPlugin-privateKey) (or [privateKeyFile](#signPlugin-privateKeyFile)) and [certificateChain](#signPlugin-certificateChain)
 (or [certificateChainFile](#signPlugin-certificateChainFile)) are specified,
 this task is executed automatically before [publishPlugin](#publishPlugin).
+Configuring [keyStore](#signPlugin-keyStore) also enables signing.
+With neither a KeyStore nor a complete PEM key/certificate pair, the task is skipped.
 
 For more details, see [Plugin Signing](plugin-signing.html).
 
@@ -1806,7 +2392,7 @@ Specifies the KeyStore file path.
 Corresponds to the `ks` CLI option.
 
 Type
-: `Property<String>`
+: `RegularFileProperty`
 
 Default value
 : [intellijPlatform.signing.keyStore](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-signing-keyStore)
@@ -1909,7 +2495,6 @@ Default value
 `certificateChain`
 
 Specifies a string containing X509 certificates.
-The first certificate in the chain will be used as a certificate authority (CA).
 This parameter corresponds to the `cert` CLI option.
 
 Takes precedence over the [certificateChainFile](#signPlugin-certificateChainFile) property.
@@ -1925,7 +2510,6 @@ Default value
 `certificateChainFile`
 
 Specifies the path to the file containing X509 certificates.
-The first certificate in the chain will be used as a certificate authority (CA).
 Corresponds to the `cert-file` CLI option.
 
 Type
@@ -1950,11 +2534,17 @@ Sources: [TestCompanion](https://github.com/JetBrains/intellij-platform-gradle-p
 
 The base Gradle `test` task is preconfigured using [TestCompanion](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/companion/TestCompanion.kt) to run tests with IntelliJ Platform, sandbox, and all system properties set.
 
-The task itself isn't mutated and a dedicated [prepareTest](#prepareTest) task is involved to request for required IntelliJ Platform and sandbox configuration.
+The task retains Gradle's `Test` type and uses [prepareTest](#prepareTest) for IntelliJ Platform and sandbox capabilities.
 
-Bundled plugins declared in the target IDE's `product-info.json` are added to the test classpath by default.
-Set [testIdeBundledPluginsClasspathEnabled](tools-intellij-platform-gradle-plugin-gradle-properties.html#testIdeBundledPluginsClasspathEnabled) to `false` to opt out and use [testIdeBundledPluginsClasspathExcludes](tools-intellij-platform-gradle-plugin-gradle-properties.html#testIdeBundledPluginsClasspathExcludes) to control exclusions.
-These properties configure both this task and custom [testIde](#testIde) tasks.
+Bundled plugins declared in the target IDE's `product-info.json` are added to the test classpath automatically, subject to [testIdeBundledPluginsClasspathExcludes](tools-intellij-platform-gradle-plugin-gradle-properties.html#testIdeBundledPluginsClasspathExcludes), class-clash detection, and transitive exclusions.
+Explicitly declared plugins and modules, mandatory dependencies of the tested plugin and its plugin dependencies, and their dependencies are retained despite exclusions.
+Required content-module descriptors are considered, including descriptors in split JARs under `lib/modules`.
+Use `testBundledPlugin()` to declare a plugin explicitly when necessary, and `--info` to inspect exclusion reasons.
+The former `testIdeBundledPluginsClasspathEnabled` switch is no longer used.
+
+The classpath starts with instrumented tests and the tested plugin's libraries before other plugin libraries and the platform classpath.
+Only JARs from plugin library directories are included.
+The test JVM receives `GRADLE_USER_HOME` and an `idea.home.path` pointing to the selected IDE.
 
 ## 
 
@@ -1972,10 +2562,11 @@ Runs tests using a custom IntelliJ Platform with the developed plugin installed.
 It directly extends the [Test](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.testing.Test.html) Gradle task, which allows for an extensive configuration (system properties, memory management, etc.).
 
 The [TestIdeTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/TestIdeTask.kt) is a class used only for handling custom `testIde` tasks.
+No task named `testIde` is registered by default.
 
 To register an additional customized test task, use [intellijPlatformTesting.testIde](tools-intellij-platform-gradle-plugin-testing-extension.html).
 
-Bundled plugins declared in `product-info.json` are added to its classpath by default, controlled with [testIdeBundledPluginsClasspathEnabled](tools-intellij-platform-gradle-plugin-gradle-properties.html#testIdeBundledPluginsClasspathEnabled) and filtered with [testIdeBundledPluginsClasspathExcludes](tools-intellij-platform-gradle-plugin-gradle-properties.html#testIdeBundledPluginsClasspathExcludes).
+The classpath ordering and bundled-plugin selection described for [test](#test) also apply to these tasks.
 
 ## 
 
@@ -1995,6 +2586,9 @@ Runs performance tests on the IDE with the developed plugin installed.
 
 This task runs against the IntelliJ Platform and plugins specified in project dependencies.
 To register an additional customized task, use [intellijPlatformTesting.testIdePerformance](tools-intellij-platform-gradle-plugin-testing-extension.html).
+The implementation is incubating and requires explicit values for `testDataDirectory`, `artifactsDirectory`, and `profilerName`; none has an active convention.
+It runs one IDE process for each top-level `.ijperf` script and stores artifacts under a directory named after that script.
+If a script's asserted timeout is exceeded, the task fails after collecting the failing results.
 
 ### 
 
@@ -2010,6 +2604,7 @@ Type
 `artifactsDirectory`
 
 Path to the directory where performance test artifacts, such as IDE logs, snapshots, and screenshots, are stored.
+Create this directory before execution: the current property is annotated as an input directory.
 
 Type
 : `DirectoryProperty`
@@ -2023,15 +2618,17 @@ Name of the profiler used during execution.
 Type
 : `Property<ProfilerName>`
 
-Default value
-: `ProfilerName.ASYNC`
+Required
+: yes; for example, set `ProfilerName.ASYNC` or `ProfilerName.YOURKIT`
 
 ## 
 
-`testIdeUi`
+`testUi`
 
 <tldr>
-Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform), [Module](tools-intellij-platform-gradle-plugin-plugins.html#module)
+Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#platform)
+
+Depends on: [buildPlugin](#buildPlugin) through the default `archiveFile`
 
 Extends: [Test](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.testing.Test.html), [TestableAware](tools-intellij-platform-gradle-plugin-task-awares.html#TestableAware)
 
@@ -2039,6 +2636,27 @@ Sources: [TestIdeUiTask](https://github.com/JetBrains/intellij-platform-gradle-p
 </tldr>
 
 Runs the IDE instance with the developed plugin and Starter framework for UI testing.
+The registered task name is `testUi`, not `testIdeUi`; the task type remains `TestIdeUiTask`.
+It creates or reuses a source set matching the task name: `src/testUi` for the standard task and `src/extraUi` for a custom `extraUi` task.
+Dependencies use that source set's configurations, such as `testUiImplementation` and `testUiRuntimeOnly`.
+
+Starter and Driver dependencies are supplied automatically with the standard IDE-provided exclusions.
+Compilation includes the IntelliJ Platform classpath; the host test JVM appends the selected IDE's classpath after the source set's runtime classpath.
+JUnit Platform is enabled without filtering engines.
+If Starter brings the Vintage engine, add JUnit 4 explicitly to the source set's runtime-only configuration because it is excluded from Starter's dependency graph.
+Explicit `classpath` and `testClassesDirs` overrides remain supported.
+
+The test JVM receives `path.to.build.plugin` pointing to `archiveFile`, and defaults `ide.test.version` to the selected product version unless explicitly set.
+This task is not attached to `check`, `test`, or `build`; invoke it explicitly.
+
+```BASH
+./gradlew testUi
+```
+
+Note:
+
+In `2.20.0`, combining UI testing with Checkstyle can cause task-ordering issues.
+See [#2287](https://github.com/JetBrains/intellij-platform-gradle-plugin/issues/2287) for details.
 
 ### 
 
@@ -2061,19 +2679,20 @@ Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#plat
 
 Depends on: [buildPlugin](#buildPlugin)
 
-Extends: [JavaExec](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html), [RuntimeAware](tools-intellij-platform-gradle-plugin-task-awares.html#RuntimeAware), [PluginVerifierAware](tools-intellij-platform-gradle-plugin-task-awares.html#PluginVerifierAware), [ProblemsAware](tools-intellij-platform-gradle-plugin-task-awares.html#ProblemsAware)
+Extends: [JavaExec](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html), [RuntimeAware](tools-intellij-platform-gradle-plugin-task-awares.html#RuntimeAware), [PluginVerifierAware](tools-intellij-platform-gradle-plugin-task-awares.html#PluginVerifierAware), [ProblemsAware](tools-intellij-platform-gradle-plugin-task-awares.html#ProblemsAware), [ProductReleasesServiceAware](tools-intellij-platform-gradle-plugin-task-awares.html#ProductReleasesServiceAware)
 
 Sources: [VerifyPluginTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/VerifyPluginTask.kt)
 </tldr>
 
 Runs the [IntelliJ Plugin Verifier](verifying-plugin-compatibility.html) CLI tool to check the binary compatibility with specified IDE builds.
+At least one resolved target IDE is required.
+The pass/fail decision reads per-plugin `verification-verdict.txt` reports rather than depending on console formatting, including TeamCity output.
+If no readable verdict is produced, the task fails rather than reporting success.
+Findings are also reported through Gradle's Problems API.
 
 Due to caching, the latest Plugin Verifier release version (1.411) might not be picked up by Gradle immediately.
 In such cases, [refresh dependencies](https://docs.gradle.org/current/userguide/dependency_caching.html#sec:refreshing-dependencies)
 manually.
-
-The task derives its pass/fail verdict from the Plugin Verifier report files rather than the console output, so the outcome no longer depends on [teamCityOutputFormat](#verifyPlugin-teamCityOutputFormat).
-If the Plugin Verifier finishes without writing a verdict for any of the target IDEs, the task fails instead of reporting a false-positive success.
 
 See also:
 
@@ -2104,7 +2723,8 @@ Type
 `archiveFile`
 
 Specifies the input ZIP archive file of the plugin to verify.
-If this parameter is empty, the task will be skipped.
+An unset input is treated as no source (`@SkipWhenEmpty`), not as successful verification.
+A configured archive must exist; the task checks this before invoking the CLI.
 
 Type
 : `RegularFileProperty`
@@ -2190,7 +2810,7 @@ See also:
 Specifies which subsystems of the IDE should be checked.
 
 Type
-: [Subsystems](tools-intellij-platform-gradle-plugin-types.html#Subsystems)
+: [Property&lt;Subsystems&gt;](tools-intellij-platform-gradle-plugin-types.html#Subsystems)
 
 Default value
 : [intellijPlatform.pluginVerification.subsystemsToCheck](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-subsystemsToCheck)
@@ -2228,6 +2848,9 @@ Default value
 `verificationReportsFormats`
 
 Specifies the output formats of the verification reports.
+When `failureLevel` contains `NOT_DYNAMIC`, `MARKDOWN` is requested additionally because the verifier persists dynamic-plugin status and its reasons in that report.
+For older CLI versions without that Markdown section, the task falls back to the plain console heading for dynamic status.
+Use a CLI supporting the Markdown dynamic-status section for format-independent `NOT_DYNAMIC` detection.
 
 Type
 : [ListProperty&lt;VerificationReportsFormats&gt;](tools-intellij-platform-gradle-plugin-types.html#VerificationReportsFormats)
@@ -2240,12 +2863,31 @@ Default value
 `listIdes`
 
 Lists the IDEs that would be used for verification without running the verification itself.
+This skips the verifier invocation, not Gradle task dependencies: target IDE resolution and archive production can still occur.
 
 Type
 : `Property<Boolean>`
 
 Default value
 : `false`
+
+Command-line option
+: `--list-ides`
+
+### 
+
+`useBundledRuntime`
+
+Uses each verified IDE's bundled JetBrains Runtime for resolving plugin classes.
+When enabled, the CLI receives no `-runtime-dir`; the task's resolved runtime is supplied through `JAVA_HOME` only as a fallback for IDEs without a bundled runtime.
+Set this to `false` to force the task's `runtimeDirectory` for every target IDE via `-runtime-dir`.
+This controls verification class resolution, not the JVM running Gradle.
+
+Type
+: `Property<Boolean>`
+
+Default value
+: [intellijPlatform.pluginVerification.useBundledRuntime](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-useBundledRuntime) (`true`)
 
 ### 
 
@@ -2258,23 +2900,6 @@ Type
 
 Default value
 : `[buildDirectory]/reports/problems/problems-report.html`
-
-### 
-
-`useBundledRuntime`
-
-Determines whether the IntelliJ Plugin Verifier resolves plugin classes against the JetBrains Runtime (JBR) bundled with each verified IDE, instead of a single runtime shared across all verified IDEs.
-
-When enabled (default), the `-runtime-dir` option is not passed to the Plugin Verifier, so it resolves classes against the JBR bundled within each target IDE.
-The resolved runtime (the JetBrains Runtime associated with the IntelliJ Platform used to build the plugin) is still exposed through the `JAVA_HOME` environment variable and used only as a fallback for IDEs that don't ship a bundled JBR.
-
-When disabled, that resolved runtime is forced for all verified IDEs via the `-runtime-dir` option — the behavior from before this option was introduced.
-
-Type
-: `Property<Boolean>`
-
-Default value
-: [intellijPlatform.pluginVerification.useBundledRuntime](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-useBundledRuntime)
 
 ## 
 
@@ -2292,6 +2917,8 @@ Sources: [VerifyPluginProjectConfigurationTask](https://github.com/JetBrains/int
 
 Validates the plugin project configuration:
 
+* The effective plugin descriptor must be available for non-module projects, and `since-build` must not contain a wildcard.
+
 * The [patchPluginXml.sinceBuild](#patchPluginXml-sinceBuild) property can't be lower than the target IntelliJ Platform major version.
 
 * The `until-build` property should be removed for IntelliJ Platform `2024.3+` (`243+`).
@@ -2300,15 +2927,21 @@ Validates the plugin project configuration:
 
 * The Kotlin API version should be aligned with the version required by [patchPluginXml.sinceBuild](#patchPluginXml-sinceBuild) and the currently used IntelliJ Platform.
 
+* The Kotlin language version should not be lower than the version bundled with the target platform, and IntelliJ Platform 2025.1+ requires Kotlin 2.0.0 or later.
+
 * The used IntelliJ Platform version should be `2023.3` (`233`) or higher.
 
 * The dependency on the [Kotlin Standard Library (stdlib)](using-kotlin.html#kotlin-standard-library) should be excluded.
 
 * The Kotlin Coroutines library should not be added explicitly to the project as it is already provided with the IntelliJ Platform.
 
-* The IntelliJ Platform cache directory should be excluded from the version control system. Add the `.intellijPlatform` entry to the `.gitignore` file.
+* For non-module projects, the default `[rootProject]/.intellijPlatform` cache directory is checked for a `.intellijPlatform` entry in `.gitignore` only when both exist. Custom cache locations are not checked.
 
-* The currently selected Java Runtime is not JetBrains Runtime (JBR).
+* The selected Java Runtime should be JetBrains Runtime (JBR).
+
+These diagnostics are warnings, not verification failures.
+Descriptor checks do not apply to module projects.
+The task uses the same configuration-rule evaluator as [intellijPlatformDoctor](#intellijPlatformDoctor), but additionally checks the runtime vendor.
 
 For more details regarding the Java version used in the specific IntelliJ SDK, see [Build Number Ranges](build-number-ranges.html).
 
@@ -2354,31 +2987,31 @@ Type
 : `RegularFileProperty`
 
 Default value
-: `[rootProject]/.gitignore`
+: `[rootProject]/.gitignore` if it exists; otherwise unset
 
 ### 
 
 `sourceCompatibility`
 
-Specifies the `JavaCompile.sourceCompatibility` property value defined in the build script.
+Effective Java source level used for diagnostics, preferring `compileJava.options.release` over `compileJava.sourceCompatibility`.
 
 Type
 : `Property<String>`
 
 Default value
-: `JavaCompile.sourceCompatibility`
+: `compileJava.options.release`, or `compileJava.sourceCompatibility` when no release is configured
 
 ### 
 
 `targetCompatibility`
 
-Specifies the `JavaCompile.targetCompatibility` property value defined in the build script.
+Effective Java target level used for diagnostics, preferring `compileJava.options.release` over `compileJava.targetCompatibility`.
 
 Type
 : `Property<String>`
 
 Default value
-: `JavaCompile.targetCompatibility`
+: `compileJava.options.release`, or `compileJava.targetCompatibility` when no release is configured
 
 ### 
 
@@ -2386,6 +3019,7 @@ Default value
 
 List of message patterns to mute during verification.
 Each pattern is matched against the message text using a case-sensitive `contains` check.
+This filters the aggregate console warning; the structured Problems API findings are still reported.
 
 Type
 : `ListProperty<String>`
@@ -2409,25 +3043,25 @@ Default value
 
 `kotlinApiVersion`
 
-Specifies the `apiVersion` property value of `compileKotlin.kotlinOptions` defined in the build script.
+The Kotlin compilation `apiVersion` supplied by [KotlinMetadataAware](tools-intellij-platform-gradle-plugin-task-awares.html#KotlinMetadataAware).
 
 Type
-: `Property<String?>`
+: `Property<String>`
 
 Default value
-: `compileKotlin.kotlinOptions.apiVersion`
+: The configured Kotlin compilation option, if available
 
 ### 
 
 `kotlinLanguageVersion`
 
-Specifies the `languageVersion` property value of `compileKotlin.kotlinOptions` defined in the build script.
+The Kotlin compilation `languageVersion`.
 
 Type
-: `Property<String?>`
+: `Property<String>`
 
 Default value
-: `compileKotlin.kotlinOptions.languageVersion`
+: The configured Kotlin compilation option, if available
 
 ### 
 
@@ -2436,7 +3070,7 @@ Default value
 Specifies the version of Kotlin used in the project.
 
 Type
-: `Property<String?>`
+: `Property<String>`
 
 Default value
 : `kotlin.coreLibrariesVersion`
@@ -2445,13 +3079,13 @@ Default value
 
 `kotlinJvmTarget`
 
-Specifies the `jvmTarget` property value of `compileKotlin.kotlinOptions` defined in the build script.
+The Kotlin compilation `jvmTarget`.
 
 Type
-: `Property<String?>`
+: `Property<String>`
 
 Default value
-: `compileKotlin.kotlinOptions.jvmTarget`
+: The configured Kotlin compilation option, if available
 
 ### 
 
@@ -2469,13 +3103,22 @@ Default value
 
 `kotlinxCoroutinesLibraryPresent`
 
-Indicates whether the Kotlin Coroutines library is explicitly added to the project dependencies.
+Indicates whether the resolved composed-JAR dependency graph includes a Kotlin Coroutines component, including transitively.
 
 Type
 : `Property<Boolean>`
 
 Default value
-: The `org.jetbrains.kotlinx:kotlinx-coroutines` dependency presence
+: An `org.jetbrains.kotlinx` component with a module name starting with `kotlinx-coroutines` is present
+
+### 
+
+`pluginXmlService`
+
+Shared descriptor-parsing service supplied by the plugin, not a user configuration option.
+
+Type
+: `Property<PluginXmlService>`
 
 ## 
 
@@ -2490,6 +3133,24 @@ Sources: [VerifyPluginSignatureTask](https://github.com/JetBrains/intellij-platf
 </tldr>
 
 Validates the signature of the plugin archive file using the [Marketplace ZIP Signer](https://github.com/JetBrains/marketplace-zip-signer) library.
+The default input is a conventional file path, not a task-output dependency on `signPlugin`.
+Run signing first, or wire the provider explicitly, especially when customizing archive names or locations:
+
+Kotlin:
+
+```KOTLIN
+tasks.verifyPluginSignature {
+    inputArchiveFile.set(tasks.signPlugin.flatMap { it.signedArchiveFile })
+}
+```
+
+Groovy:
+
+```GROOVY
+tasks.named('verifyPluginSignature') {
+  inputArchiveFile.set(tasks.named('signPlugin').flatMap { it.signedArchiveFile })
+}
+```
 
 See also:
 
@@ -2501,41 +3162,43 @@ See also:
 
 `inputArchiveFile`
 
-Specifies the input, unsigned ZIP archive file.
+Specifies the signed ZIP archive file to verify.
 This parameter corresponds to the `in` CLI option.
 
 Type
 : `RegularFileProperty`
 
 Default value
-: [signPlugin.signedArchiveFile](#signPlugin-signedArchiveFile)
+: `[buildDirectory]/distributions/[intellijPlatform.projectName]-[intellijPlatform.pluginConfiguration.version]-signed.zip`
 
 ### 
 
 `certificateChain`
 
 Specifies a string containing X509 certificates.
-The first certificate in the chain will be used as a certificate authority (CA).
 This parameter corresponds to the `cert` CLI option.
 
 Takes precedence over the [certificateChainFile](#verifyPluginSignature-certificateChainFile) property.
+The content is written unchanged to a temporary PEM file and passed with `-cert`; unlike signing, this task does not decode Base64 content.
 
 Type
 : `Property<String>`
+
+Default value
+: [intellijPlatform.signing.certificateChain](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-signing-certificateChain)
 
 ### 
 
 `certificateChainFile`
 
 Specifies the path to the file containing X509 certificates.
-The first certificate in the chain will be used as a certificate authority (CA).
-This parameter corresponds to the `cert-file` CLI option.
+The file path is passed with the `cert` CLI option.
 
 Type
 : `RegularFileProperty`
 
 Default value
-: [signPlugin.certificateChainFile](#signPlugin-certificateChainFile) or [signPlugin.certificateChain](#signPlugin-certificateChain) written to a temporary file
+: [intellijPlatform.signing.certificateChainFile](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-signing-certificateChainFile)
 
 ## 
 
@@ -2546,7 +3209,7 @@ Available in: [Platform](tools-intellij-platform-gradle-plugin-plugins.html#plat
 
 Depends on: [prepareSandbox](#prepareSandbox)
 
-Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html), [SandboxAware](tools-intellij-platform-gradle-plugin-task-awares.html#SandboxAware)
+Extends: [DefaultTask](https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html)
 
 Sources: [VerifyPluginStructureTask](https://github.com/JetBrains/intellij-platform-gradle-plugin/tree/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/tasks/VerifyPluginStructureTask.kt)
 </tldr>
@@ -2561,7 +3224,7 @@ See also:
 
 `ignoreFailures`
 
-Specifies whether the build should fail when the verifications performed by this task fail.
+When `true`, prevents verification findings from failing the build.
 
 Type
 : `Property<Boolean>`
@@ -2573,7 +3236,7 @@ Default value
 
 `ignoreUnacceptableWarnings`
 
-Specifies whether the build should fail when the verifications performed by this task emit unacceptable warnings.
+When `true`, tolerates unacceptable warnings; when `false`, they fail the build unless `ignoreFailures` is enabled.
 
 Type
 : `Property<Boolean>`
@@ -2585,7 +3248,7 @@ Default value
 
 `ignoreWarnings`
 
-Specifies whether the build should fail when the verifications performed by this task emit warnings.
+When `true`, tolerates ordinary warnings; when `false`, they fail the build unless `ignoreFailures` is enabled.
 
 Type
 : `Property<Boolean>`
@@ -2603,14 +3266,5 @@ Type
 : `DirectoryProperty`
 
 Default value
-: `[prepareSandbox.defaultDestinationDirectory](#prepareSandbox-defaultDestinationDirectory)/[intellijPlatform.pluginConfiguration.name](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginConfiguration-name)`
-
-Note: Something missing?
-
-If a topic is not covered in the above sections,
-let us know via the Feedback widget displayed on the right,
-or [other channels](getting-help.html#problems-with-the-guide).
-
-Be specific about the topics and reasons for adding them and leave your email in case we need
-more details. Thanks for your feedback!
+: [prepareSandbox.pluginDirectory](#prepareSandbox-pluginDirectory)
 

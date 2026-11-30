@@ -53,6 +53,8 @@ Specifies the location of the local IntelliJ Platform cache directory for storin
 
   * self-update lock file used by the [initializeIntelliJPlatformPlugin](tools-intellij-platform-gradle-plugin-tasks.html#initializeIntelliJPlatformPlugin) task
 
+  * cached product release listings used to resolve IDE versions
+
 
 Warning: 
 
@@ -79,6 +81,7 @@ org.jetbrains.intellij.platform.intellijPlatformCache=/path/to/intellijPlatformC
 Specifies the location of the IntelliJ Platform IDEs cache directory for storing downloaded IDE distributions
 and related artifacts.
 This cache is used to avoid re-downloading the same IDE versions across different project builds and can be shared between multiple projects.
+Serialized IDE layout indices are stored in its `layoutIndex/` subdirectory.
 
 Note: this directory can be shared across projects and should be excluded from versioning.
 
@@ -102,6 +105,7 @@ org.jetbrains.intellij.platform.intellijPlatformIdesCache=/path/to/ides-cache/
 
 ## 
 `intellijPlatformIdesCacheEnabled`
+
 
 
 
@@ -223,10 +227,11 @@ org.jetbrains.intellij.platform.paidPluginSearchableOptionsWarning=false
 `productsReleasesAndroidStudioUrl`
 
 Specifies the URL from which the list of all Android Studio releases is fetched.
-This listing is later parsed by `ProductReleasesValueSource` to provide a list of IDEs matching the filtering criteria for running the IntelliJ Plugin Verifier tool with the [verifyPlugin](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin) task.
+The JSON listing is used to resolve Android Studio distributions and select IDEs for the [verifyPlugin](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin) task.
+Custom mirrors must provide JSON rather than XML.
 
 Default value
-: `https://jb.gg/android-studio-releases-list.xml`
+: `https://jb.gg/android-studio-releases-list.json`
 
 Example
 : ```PROPERTIES
@@ -248,101 +253,94 @@ org.jetbrains.intellij.platform.productsReleasesAndroidStudioUrl=https://...
 
 
 
-Specifies the URL from which the list of all JetBrains IDE releases is fetched.
-This listing is later parsed by `ProductReleasesValueSource` to provide a list of IDEs matching the filtering criteria for running the IntelliJ Plugin Verifier tool with the [verifyPlugin](tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin) task.
+Removed in `2.18.0`.
+JetBrains IDE release listings are configured with [productsReleasesCdnBuildsUrl](#productsReleasesCdnBuildsUrl) instead.
 
 
 
-Default value
-: `https://www.jetbrains.com/updates/updates.xml`
 
 
-Example
-: ```PROPERTIES
-org.jetbrains.intellij.platform.productsReleasesJetBrainsIdesUrl=https://...
-```
 
 ## 
-
 `selfUpdateCheck`
 
+
+
+
+
+
+
 Checks whether the currently used IntelliJ Platform Gradle Plugin is outdated and if a new release is available.
-The plugin performs an update check on every run asking the GitHub Releases page for the redirection URL to the latest version with `HEAD` HTTP request:
-[https://github.com/JetBrains/intellij-platform-gradle-plugin/releases/latest](https://github.com/JetBrains/intellij-platform-gradle-plugin/releases/latest).
+The update check reads Maven metadata from the [Gradle Plugin Portal](https://plugins.gradle.org/m2/).
+
 
 If the current version is outdated, the plugin will emit a warning with its current and the latest version.
 
+
 Feature respects the Gradle [--offline](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_execution_options) mode.
 
-Tip:
+
+Tip: 
 
 It is strongly suggested to always use the latest available version.
 Older plugin versions may also not fully support the latest IDE releases.
 
+
+
+
+
+
 Default value
 : `true`
+
 
 Example
 : ```PROPERTIES
 org.jetbrains.intellij.platform.selfUpdateCheck=false
 ```
 
-
-
-
-
-
-
 ## 
+
 `subscriptionKey`
-
-
-
-
-
-
 
 Specifies the path to an IntelliJ IDEA subscription key file used as the default for [intellijPlatform.subscriptionKey](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-subscriptionKey).
 The key file is copied to `config/idea.key`, and `com.intellij.modules.ultimate` is removed from `config/disabled_plugins.txt` in each prepared sandbox.
 Set [PrepareSandboxTask.subscriptionKey](tools-intellij-platform-gradle-plugin-tasks.html#prepareSandbox-subscriptionKey) to override this value for a specific sandbox task.
 
-
-Warning: 
+Warning:
 
 Keep the key file outside version control.
 The property contains its path, not the subscription key itself.
 
-
-
-
-
-
 Default value
 : empty (subscription activation is disabled)
-
 
 Example
 : ```TEXT
 org.jetbrains.intellij.platform.subscriptionKey=/path/to/idea.key
 ```
 
+
+
 To configure the key-file path globally for all projects, set the corresponding Gradle project property through the `ORG_GRADLE_PROJECT_org.jetbrains.intellij.platform.subscriptionKey` environment variable.
 
-## 
 
+
+
+
+
+## 
 `testIdeBundledPluginsClasspathEnabled`
 
-Controls whether bundled plugins declared in the IntelliJ Platform's `product-info.json` file are added to the classpaths used by the [testIde](tools-intellij-platform-gradle-plugin-tasks.html#testIde) and ordinary Gradle [test](tools-intellij-platform-gradle-plugin-tasks.html#test) tasks.
-Set it to `false` to opt out.
 
-Default value
-: `true`
 
-Example
-: ```TEXT
-org.jetbrains.intellij.platform.testIdeBundledPluginsClasspathEnabled=false
-```
 
+
+
+
+Removed in `2.20.0`.
+Bundled plugins declared in the IntelliJ Platform's `product-info.json` file are now always added to the classpaths used by the [testIde](tools-intellij-platform-gradle-plugin-tasks.html#testIde) and ordinary Gradle [test](tools-intellij-platform-gradle-plugin-tasks.html#test) tasks.
+Use [testIdeBundledPluginsClasspathExcludes](#testIdeBundledPluginsClasspathExcludes) to exclude optional bundled plugins instead.
 
 
 
@@ -359,13 +357,18 @@ org.jetbrains.intellij.platform.testIdeBundledPluginsClasspathEnabled=false
 
 
 Specifies a comma-separated list of bundled plugin IDs or module IDs excluded from the classpaths used by the [testIde](tools-intellij-platform-gradle-plugin-tasks.html#testIde) and ordinary Gradle [test](tools-intellij-platform-gradle-plugin-tasks.html#test) tasks.
-This property applies only when [testIdeBundledPluginsClasspathEnabled](#testIdeBundledPluginsClasspathEnabled) is enabled.
-Set it to an empty value to include all bundled plugins.
+Bundled plugins that require an excluded plugin are excluded, too.
+Plugins required by the tested plugin, its plugin dependencies, or explicitly declared bundled plugins and modules are never excluded.
+
+
+Setting this property explicitly replaces all defaults, including the version-specific exclusions below.
+Set it to an empty value to disable the default ID exclusions.
 
 
 
 Default value
-: `com.intellij.openRewrite,com.intellij.ja,com.intellij.ko,com.intellij.zh,org.jetbrains.plugins.vue`
+: `com.intellij.openRewrite,com.intellij.ja,com.intellij.ko,com.intellij.zh,org.jetbrains.plugins.vue,org.jetbrains.plugins.clion.radler`The defaults additionally exclude `com.intellij.spring.boot` on IntelliJ Platform `2023.3` (build `233`) and `com.intellij.swagger` on `2024.1` (build `241`).
+These IDE versions do not ship the corresponding test-service implementations.
 
 
 Example
@@ -378,6 +381,8 @@ org.jetbrains.intellij.platform.testIdeBundledPluginsClasspathExcludes=
 `verifyPluginDefaultRecommendedIdes`
 
 Controls whether [intellijPlatform.pluginVerification.ides.recommended()](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-ides) is used automatically when no IntelliJ Plugin Verifier IDEs were configured explicitly.
+Keep this enabled for normal compatibility checks.
+The selection follows current release catalogs, so the target IDE set can change without changes to the build configuration.
 
 Default value
 : `true`
@@ -402,8 +407,9 @@ org.jetbrains.intellij.platform.verifyPluginDefaultRecommendedIdes=false
 
 
 
-Specifies the default Shim server port at which the local webserver is run.
-The Shim server is used to proxy requests to the authorized custom plugin repositories registered with [customPluginRepository()](tools-intellij-platform-gradle-plugin-repositories-extension.html#additional-repositories).
+Specifies the starting port for the local Shim server.
+The Shim server is used to proxy requests to the authorized custom plugin repositories registered with [customPluginRepository()](tools-intellij-platform-gradle-plugin-repositories-extension.html#plugin-repositories).
+If the port is occupied, the server tries subsequent ports until one is available.
 
 
 
@@ -420,10 +426,10 @@ org.jetbrains.intellij.platform.shimServerPort=7348
 
 `useCacheRedirector`
 
-By default, JetBrains Cache Redirector is used when resolving Maven repositories or any resources used by the IntelliJ Platform Gradle Plugin.
-Due to limitations, sometimes it is desired to limit the list of remote endpoints accessed by Gradle.
-
-It is possible to refer to the direct location (whenever it is possible) by switching off JetBrains Cache Redirector globally.
+Controls whether Maven repositories added by the IntelliJ Platform Gradle Plugin use JetBrains Cache Redirector or their direct URLs.
+Set this property to `false` to use direct URLs where an alternative is available.
+Repositories without a direct alternative, such as the JetBrains Runtime repository, retain their configured URLs.
+For isolated networks, see [Working in Isolated Networks](tools-intellij-platform-gradle-plugin-repositories-extension.html#mirrored-repositories).
 
 Default value
 : `true`
@@ -441,6 +447,7 @@ org.jetbrains.intellij.platform.useCacheRedirector=false
 
 ## 
 `useDefaultSandboxExclusions`
+
 
 
 
@@ -492,13 +499,14 @@ org.jetbrains.intellij.platform.addDefaultIntelliJPlatformDependencies=false
 
 
 
-Specifies the URL from which the list of JetBrains IDE CDN release builds is fetched.
-This listing is used for mapping IDE releases to build numbers (for example, to download the corresponding JetBrains Client archive).
+Specifies the URL from which JetBrains IDE release listings are fetched.
+The `{type}` placeholder is replaced with the product code.
+The JSON listing supplies versions, build numbers, release channels, and download links for IDE resolution, JetBrains Client, and IntelliJ Plugin Verifier targets.
 
 
 
 Default value
-: `https://data.services.jetbrains.com/products?code={type}&fields=code,releases.type,releases.version,releases.build`
+: `https://data.services.jetbrains.com/products?code={type}&fields=code,releases.type,releases.version,releases.build,releases.downloads`
 
 
 Example

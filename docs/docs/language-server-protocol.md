@@ -33,6 +33,8 @@ The plugin must target [IntelliJ IDEA](idea.html) version `2023.2` or later.
 
 IntelliJ Platform Gradle Plugin (2.x):
 
+The current 2.x Gradle plugin requires an IntelliJ Platform target of 2023.3 or later; see [Requirements](tools-intellij-platform-gradle-plugin.html#requirements).
+
 Relevant `build.gradle.kts` configuration:
 
 ```KOTLIN
