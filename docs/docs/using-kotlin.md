@@ -52,7 +52,7 @@ With practice, it becomes easier to recognize many idioms in the IntelliJ Platfo
 
 ### UI Forms in Kotlin
 
-The IntelliJ Platform provides a [type-safe DSL](kotlin-ui-dsl-version-2.html) to build UI forms declaratively.
+The IntelliJ Platform provides a [type-safe DSL](kotlin-ui-dsl.html) to build UI forms declaratively.
 
 Tip:
 

@@ -51,7 +51,7 @@ See [Plugin Management](plugin-management-in-split-mode.html).
 Custom split-mode tasks can be declared with `intellijPlatformTesting`:
 
 ```KOTLIN
-val runIdeSplitMode by intellijPlatformTesting.runIde.registering {
+val runIdeCustomSplitMode by intellijPlatformTesting.runIde.registering {
   splitMode = true
   pluginInstallationTarget = SplitModeAware.PluginInstallationTarget.BOTH
 }
@@ -64,6 +64,8 @@ val testIdeUiSplitMode by intellijPlatformTesting.testIdeUi.registering {
 
 These tasks get dedicated sandboxes and can be used like other development or test tasks.
 See [IntelliJ Platform Testing Extension](tools-intellij-platform-gradle-plugin-testing-extension.html) for more details.
+The Gradle `splitMode` and `pluginInstallationTarget` properties configure the sandbox for these Gradle tasks; they do not tell Starter to launch a Split Mode IDE.
+For a Starter-based UI test, configure `ConfigurationStorage.splitMode(...)` before creating the Starter context, as shown in this [parameterized example](https://github.com/JetBrains/ide-starter-examples/blob/main/intellij.tools.ide.starter.examples.plugins/src/integrationTest/kotlin/PluginTest.kt#L73-L104).
 
 ## Configuring Debug and Trace Logs
 

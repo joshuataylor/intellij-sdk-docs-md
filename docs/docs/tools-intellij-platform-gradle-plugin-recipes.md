@@ -57,7 +57,8 @@ Place UI tests in `src/testUi/java` or, with the Kotlin JVM plugin, `src/testUi/
 The task uses JUnit Platform and adds the Starter test-framework dependencies automatically.
 See [Introduction to Integration Tests](integration-tests-intro.html) for writing Starter tests.
 
-Keep UI execution in a separate CI job with the display and operating-system dependencies required by the tests.
+Keep UI execution in a separate CI job with a graphical session and the operating-system dependencies required by the tests.
+On headless Linux runners, provide a display server such as Xvfb and configure `DISPLAY` for the test process.
 The task is not part of `check`, so invoke it explicitly:
 
 ```BASH
@@ -71,6 +72,12 @@ To run a smaller suite, use Gradle's test filter:
 ```
 
 Collect `build/reports/tests/testUi/` and `build/test-results/testUi/` as CI artifacts, including when tests fail.
+Gradle generates the HTML and JUnit XML reports; a successful Gradle invocation alone does not prove that the expected UI test ran.
+Have the CI job verify that the expected `<testcase>` appears in `build/test-results/testUi/TEST-*.xml` and has no `<skipped>`, `<failure>`, or `<error>` child.
+For an example, the [plugin template's UI job](https://github.com/JetBrains/intellij-platform-plugin-template/blob/c282411421f8645577a9250b4b798a0faaa45c12/.github/workflows/build.yml#L144-L166) checks the test results and retains artifacts even when the test fails.
+The plugin UI test example captures screenshots itself; upload `build/reports/ui-test-screenshots/` (or the directory configured by `ui.test.screenshots.path`) in an unconditional artifact step so screenshots are retained on failure.
+Starter's IDE logs are separate from Gradle's test reports.
+For example, the plugin template workflow collects `out/ide-tests/tests/**/log/`, `out/ide-tests/tests/**/logs/`, and `out/artifacts/`; retain the equivalent paths used by your Starter configuration.
 Keep the usual `check` and `verifyPlugin` jobs separate from this IDE-based execution.
 The verifier's [automatic IDE selection](tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-ides) remains useful for tracking recommended targets, but the selected matrix can change as the release catalog changes.
 

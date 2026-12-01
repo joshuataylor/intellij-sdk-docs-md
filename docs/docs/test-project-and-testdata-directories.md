@@ -10,7 +10,8 @@ and [conditional_operator_intention](https://github.com/JetBrains/intellij-sdk-c
 
 Tip: Configuring Test Frameworks (2024.2+)
 
-All required [test-framework dependencies](tools-intellij-platform-gradle-plugin-dependencies-extension.html#testing) must be declared explicitly.
+For platform fixture tests using the IntelliJ Platform Gradle Plugin, declare all required [test-framework dependencies](tools-intellij-platform-gradle-plugin-dependencies-extension.html#testing) explicitly.
+This does not apply to Starter/Driver UI tests in the built-in `testUi` source set, whose test-framework dependencies are configured automatically.
 
 The test fixture creates a test project environment.
 Unless the project creation is customized, the test project will have one module with one source root called `src`.

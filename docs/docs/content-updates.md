@@ -104,7 +104,7 @@ Minor Changes and Additions
 
 * Add an [inspection code sample for Qodana](https://github.com/JetBrains/intellij-sdk-docs/tree/main/code_samples/code_inspection_qodana).
 
-* Hide the [Kotlin UI DSL Version 1 section](kotlin-ui-dsl.html) and make [Version 2](kotlin-ui-dsl-version-2.html) the default version in content.
+* Hide the [Kotlin UI DSL Version 1 section](kotlin-ui-dsl-old-version.html) and make [Version 2](kotlin-ui-dsl.html) the default version in content.
 
 * Add a link to the [Investigating UI Freezes](threading-model.html#investigating-ui-freezes) blog post.
 
@@ -330,7 +330,7 @@ Intention Preview
 : Add information about how to prepare intentions to show [Intention Action Preview](code-intentions-preview.html).
 
 Minor Changes and Additions
-: * Add information for new [Cell.align](kotlin-ui-dsl-version-2.html#cell-align) methods in Kotlin UI DSL Version 2.
+: * Add information for new [Cell.align](kotlin-ui-dsl.html#cell-align) methods in Kotlin UI DSL Version 2.
 
 ### November
 
@@ -586,5 +586,5 @@ New page: Optimizing Performance
 ### May
 
 New Page: Kotlin UI DSL
-: [Describes preferred way](kotlin-ui-dsl.html) of building UI/dialogs for IntelliJ Platform 2019.2 and later.
+: [Describes preferred way](kotlin-ui-dsl-old-version.html) of building UI/dialogs for IntelliJ Platform 2019.2 and later.
 

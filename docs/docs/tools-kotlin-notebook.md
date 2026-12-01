@@ -31,7 +31,7 @@ Once executed, the necessary IntelliJ Platform libraries are loaded into the Kot
 ### UI Rendering
 
 The integration enables direct rendering of UI components within notebook cells.
-When working with [Kotlin UI DSL](kotlin-ui-dsl-version-2.html) or standard Swing components, returning them as a response causes immediate rendering with full interactivity.
+When working with [Kotlin UI DSL](kotlin-ui-dsl.html) or standard Swing components, returning them as a response causes immediate rendering with full interactivity.
 
 ```KOTLIN
 import com.intellij.ui.dsl.builder.panel

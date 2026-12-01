@@ -23,7 +23,7 @@ See
 [MarkdownSettings](https://github.com/JetBrains/intellij-community/tree/idea/263.7307.200/plugins/markdown/core/src/org/intellij/plugins/markdown/settings/MarkdownSettings.kt)
 and
 [MarkdownSettingsConfigurable](https://github.com/JetBrains/intellij-community/tree/idea/263.7307.200/plugins/markdown/core/src/org/intellij/plugins/markdown/settings/MarkdownSettingsConfigurable.kt)
-classes for the settings example implemented in Kotlin with usage of [Kotlin UI DSL](kotlin-ui-dsl-version-2.html).
+classes for the settings example implemented in Kotlin with usage of [Kotlin UI DSL](kotlin-ui-dsl.html).
 
 ## 
 

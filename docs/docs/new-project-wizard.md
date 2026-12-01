@@ -94,7 +94,7 @@ A project wizard step implements
 [NewProjectWizardStep](https://github.com/JetBrains/intellij-community/tree/idea/263.7307.200/platform/platform-impl/src/com/intellij/ide/wizard/NewProjectWizardStep.kt).
 The most important methods are:
 
-* `setupUI()` — defines the UI components for the step. Step UI is built with [Kotlin UI DSL](kotlin-ui-dsl-version-2.html)
+* `setupUI()` — defines the UI components for the step. Step UI is built with [Kotlin UI DSL](kotlin-ui-dsl.html)
 
 * `setupProject()` — applies the parameters provided in UI to the generated project
 

@@ -32,7 +32,7 @@ and [conditional_operator_intention](https://github.com/JetBrains/intellij-sdk-c
 
 ### UI
 
-See [Introduction to Integration Tests](integration-tests-intro.html) for UI integration tests.
+See the [plugin UI test example](integration-tests-ui.html#plugin-ui-test-example) for an end-to-end UI integration test that installs and exercises a plugin.
 
 * [ProjectViewTestUtil](https://github.com/JetBrains/intellij-community/tree/idea/263.7307.200/platform/testFramework/src/com/intellij/testFramework/ProjectViewTestUtil.java)
 
@@ -50,7 +50,8 @@ See [Introduction to Integration Tests](integration-tests-intro.html) for UI int
 
 Tip: Configuring Test Frameworks (2024.2+)
 
-All required [test-framework dependencies](tools-intellij-platform-gradle-plugin-dependencies-extension.html#testing) must be declared explicitly.
+For platform fixture tests using the IntelliJ Platform Gradle Plugin, declare all required [test-framework dependencies](tools-intellij-platform-gradle-plugin-dependencies-extension.html#testing) explicitly.
+This does not apply to Starter/Driver UI tests in the built-in `testUi` source set, whose test-framework dependencies are configured automatically.
 
 ### "No Tests Found" targeting 2021.3+
 

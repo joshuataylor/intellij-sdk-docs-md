@@ -274,8 +274,8 @@ Class `com.intellij.psi.xml.XmlElementType` no longer extends `com.intellij.psi.
 `xml.parsing.unescaped.ampersand.or.nonterminated.character.entity.reference` property removed from resource bundle `messages.XmlPsiBundle`
 : Use property from resource bundle `messages.XmlParserBundle`
 
-Kotlin UI DSL Version 1 must not be used from 2025.1
-: [Migrate to Kotlin UI DSL Version 2](kotlin-ui-dsl.html#migration-to-version-2).
+Old version of Kotlin UI DSL must not be used from 2025.1
+: Migrate to [Kotlin UI DSL](kotlin-ui-dsl.html).
 
 ### Database Plugin 2025.1
 

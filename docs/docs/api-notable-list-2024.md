@@ -41,7 +41,7 @@ Testing: `Logger.error()` behaviour
 
 Unbundled Swing UI Designer Plugin
 : [Install](https://plugins.jetbrains.com/plugin/25304-swing-ui-designer) from JetBrains Marketplace.
-Consider using [Kotlin UI DSL](kotlin-ui-dsl-version-2.html) for forms instead.
+Consider using [Kotlin UI DSL](kotlin-ui-dsl.html) for forms instead.
 
 ## 2024.2
 

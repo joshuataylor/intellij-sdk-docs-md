@@ -27,6 +27,7 @@ See also [How to replace a component/service in tests?](testing-faq.html#how-to-
 
 [Video](https://www.youtube.com/v/UJexzfG01Qo)
 Check out the [Introduction to Integration Tests](integration-tests-intro.html) tutorial that guides through setup process and writing the first test.
+For a complete plugin UI test that installs the built distribution and verifies a tool-window interaction, see the [plugin UI test example](integration-tests-ui.html#plugin-ui-test-example).
 
 ## Topics
 
